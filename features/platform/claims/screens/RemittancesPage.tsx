@@ -70,7 +70,7 @@ export default async function RemittancesPage() {
           ]} /></div>
         </details>
       </Section>
-      <Meta><Link className="underline" href="/dashboard/platform/claims">Back to claims</Link></Meta>
+      <Meta><Link className="inline-flex min-h-11 items-center underline underline-offset-2 md:min-h-0" href="/dashboard/platform/claims">Back to claims</Link></Meta>
     </Page>
   );
 }

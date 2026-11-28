@@ -133,7 +133,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
         </details>
         <p className="text-xs text-muted-foreground">Purposes: {PURPOSES.map(label).join(', ')}. Texts and calls also follow the practice quiet hours.</p>
       </Section>
-      <Section title="Upcoming visits" aside={<Link className="inline-flex min-h-11 items-center text-sm underline underline-offset-2 md:min-h-0" href={`/dashboard/platform/schedule?loc=${p.homeLocation?.id ?? ''}`}>Book</Link>}>
+      <Section title="Upcoming visits" aside={<Link className="inline-flex min-h-11 min-w-11 items-center justify-end text-sm underline underline-offset-2 md:min-h-0 md:min-w-0" href={`/dashboard/platform/schedule?loc=${p.homeLocation?.id ?? ''}`}>Book</Link>}>
         {upcoming.length ? upcoming.map((a) => (
           <Row key={a.id} href={`/dashboard/platform/schedule?date=${a.startsAt.slice(0, 10)}&appt=${a.id}`}>
             <TitleLine status={a.status}><span>{when(a.startsAt, tz, 'dayTime')} · {a.type?.name}</span></TitleLine>

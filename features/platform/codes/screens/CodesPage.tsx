@@ -28,8 +28,8 @@ export default async function CodesPage({ searchParams }: { searchParams?: Promi
         <Section title="Codes" aside={<span className="text-xs text-muted-foreground">{(d.codeSystems as any[]).map((s) => `${s.key}${s.isLicensed ? ' (licensed)' : ''}`).join(' · ')}</span>}>
           <form className="flex flex-wrap gap-2" action="/dashboard/platform/codes">
             <input type="hidden" name="tab" value="codes" />
-            <input name="q" defaultValue={search} placeholder="Search code or name" className="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm" />
-            <button className="h-9 rounded-md border px-3 text-sm font-medium" type="submit">Search</button>
+            <input name="q" defaultValue={search} placeholder="Search code or name" className="h-11 min-w-0 flex-1 rounded-md border bg-background px-3 text-base md:h-9 md:text-sm" />
+            <button className="h-11 rounded-md border px-3 text-sm md:h-9 font-medium" type="submit">Search</button>
           </form>
           {(d.procedureCodes as any[]).length ? (d.procedureCodes as any[]).map((c) => (
             <Row key={c.id}>

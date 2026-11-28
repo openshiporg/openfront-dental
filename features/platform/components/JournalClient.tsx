@@ -8,7 +8,7 @@ export function JournalClient({ locationOptions, from, to, paths }: { locationOp
   const [loc, setLoc] = React.useState(locationOptions[0]?.id ?? '');
   const [a, setA] = React.useState(from);
   const [b, setB] = React.useState(to);
-  const input = 'h-11 w-full rounded-md border bg-background px-3 text-sm';
+  const input = 'h-11 w-full rounded-md border bg-background px-3 text-base md:text-sm';
   return (
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-3">

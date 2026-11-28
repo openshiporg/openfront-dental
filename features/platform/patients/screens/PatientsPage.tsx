@@ -54,11 +54,11 @@ export default async function PatientsPage({ searchParams }: { searchParams?: Pr
     <Page title="Patients">
       <form className="flex max-w-xl flex-wrap gap-2" action="/dashboard/platform/patients">
         <input type="hidden" name="status" value={status} />
-        <input name="q" defaultValue={term} placeholder="Name, chart #, date of birth (MM/DD/YYYY), phone or email" className="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm" />
-        <button className="h-9 rounded-md border px-3 text-sm hover:bg-muted" type="submit">Search</button>
+        <input name="q" defaultValue={term} placeholder="Name, chart #, date of birth (MM/DD/YYYY), phone or email" className="h-11 min-w-0 flex-1 rounded-md border bg-background px-3 text-base md:h-9 md:text-sm" />
+        <button className="h-11 rounded-md border px-3 text-sm md:h-9 hover:bg-muted" type="submit">Search</button>
       </form>
       <Tabs active={status} items={STATUSES.map((s) => ({ key: s, label: title(s), href: href({ status: s }), count: data[s] }))} />
-      <Section title={term ? `${data.count} found` : `${data.count} ${label(status)}`} aside={<Link href={href({ new: '1' })} className="text-sm font-medium hover:underline">New patient</Link>}>
+      <Section title={term ? `${data.count} found` : `${data.count} ${label(status)}`} aside={<Link href={href({ new: '1' })} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-2 md:min-h-0">New patient</Link>}>
         {sp.new ? <div className="mb-4 rounded-lg border p-4"><NewPatientForm locations={(await myOffices(data.locations as { id: string; code: string; name: string }[])).map((l) => ({ id: l.id, code: officeName(l) || l.code }))} /></div> : null}
         {data.patients.length ? data.patients.map((p: any) => (
           <Row key={p.id} href={`/dashboard/platform/patients/${p.id}`}>
@@ -70,8 +70,8 @@ export default async function PatientsPage({ searchParams }: { searchParams?: Pr
           </Row>
         )) : <Empty>No patients match.</Empty>}
         <div className="flex gap-3 pt-2 text-sm">
-          {page > 0 ? <Link className="hover:underline" href={href({ page: page - 1 })}>← Previous</Link> : null}
-          {(page + 1) * PAGE < data.count ? <Link className="hover:underline" href={href({ page: page + 1 })}>Next →</Link> : null}
+          {page > 0 ? <Link className="inline-flex min-h-11 items-center underline underline-offset-2 md:min-h-0" href={href({ page: page - 1 })}>← Previous</Link> : null}
+          {(page + 1) * PAGE < data.count ? <Link className="inline-flex min-h-11 items-center underline underline-offset-2 md:min-h-0" href={href({ page: page + 1 })}>Next →</Link> : null}
         </div>
       </Section>
     </Page>

@@ -81,13 +81,13 @@ export function CardPayment({ patientId, locationId, stripeKey, paths }: { patie
       {step === 'card' || (step === 'working' && ref) ? (
         <>
           <div ref={mount} />
-          <button type="button" disabled={step === 'working'} onClick={pay} className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-60">{step === 'working' ? 'Paying' : `Pay $${amount}`}</button>
+          <button type="button" disabled={step === 'working'} onClick={pay} className="h-11 rounded-md bg-primary px-4 text-sm md:h-9 font-medium text-primary-foreground disabled:opacity-60">{step === 'working' ? 'Paying' : `Pay $${amount}`}</button>
         </>
       ) : (
         <>
           <label className="block text-sm font-medium" htmlFor="card-amount">Amount in dollars</label>
-          <input id="card-amount" inputMode="decimal" placeholder="50.00" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-9 w-full rounded-md border px-3 text-sm tabular-nums" />
-          <button type="button" disabled={step === 'working' || !amount.trim()} onClick={begin} className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-60">{step === 'working' ? 'One moment' : 'Continue to card'}</button>
+          <input id="card-amount" inputMode="decimal" placeholder="50.00" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-11 w-full rounded-md border px-3 text-base md:h-9 md:text-sm tabular-nums" />
+          <button type="button" disabled={step === 'working' || !amount.trim()} onClick={begin} className="h-11 rounded-md bg-primary px-4 text-sm md:h-9 font-medium text-primary-foreground disabled:opacity-60">{step === 'working' ? 'One moment' : 'Continue to card'}</button>
         </>
       )}
       {message ? <p className="text-sm text-red-700" role="alert">{message}</p> : null}

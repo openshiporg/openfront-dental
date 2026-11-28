@@ -40,7 +40,7 @@ export default async function AsapPage({ searchParams }: { searchParams?: Promis
         {data.asapEntries.length ? data.asapEntries.map((e: any) => (
           <Row key={e.id}>
             <div className="min-w-0 flex-1 space-y-0.5">
-              <TitleLine status={e.status}><Link href={`/dashboard/platform/patients/${e.patient?.id}`} className="font-medium hover:underline">{e.patient ? `${e.patient.preferredName || e.patient.firstName} ${e.patient.lastName}` : 'Patient'}</Link><span className="font-mono text-xs text-muted-foreground">{chartLabel(e.patient?.chartNumber)}</span></TitleLine>
+              <TitleLine status={e.status}><Link href={`/dashboard/platform/patients/${e.patient?.id}`} className="inline-flex min-h-11 items-center font-medium underline-offset-2 hover:underline md:min-h-0">{e.patient ? `${e.patient.preferredName || e.patient.firstName} ${e.patient.lastName}` : 'Patient'}</Link><span className="font-mono text-xs text-muted-foreground">{chartLabel(e.patient?.chartNumber)}</span></TitleLine>
               <div><Meta>{e.location?.code} · {e.appointmentType?.name ?? 'Any visit'}{e.provider ? ` · ${e.provider.abbreviation}` : ''} · priority {e.priority ?? 0} · added {when(e.createdAt, tz, 'day')}</Meta></div>
               <div><Meta>{(Array.isArray(e.preferredWindows) ? e.preferredWindows : []).map((w: any) => `${DAYS[w.weekday] ?? '?'} ${w.from}–${w.to}`).join(', ') || 'Any time'}{e.earliestDate ? ` · from ${calendarDate(e.earliestDate)}` : ''}</Meta></div>
               {e.note ? <p className="text-sm">{e.note}</p> : null}
@@ -49,7 +49,7 @@ export default async function AsapPage({ searchParams }: { searchParams?: Promis
             <div className="flex flex-wrap items-center gap-2">
               {['active', 'offered'].includes(e.status) ? (
                 <>
-                  <Link className="inline-flex h-8 items-center rounded-md border px-3 text-sm hover:bg-muted" href={`/dashboard/platform/schedule?loc=${e.location?.id}`}>Find a time</Link>
+                  <Link className="inline-flex h-11 items-center rounded-md border px-3 text-sm hover:bg-muted md:h-8" href={`/dashboard/platform/schedule?loc=${e.location?.id}`}>Find a time</Link>
                   <ActionButton op="closeAsapEntry" vars={{ asapEntryId: e.id, status: 'declined', expectedVersion: e.version }} ask="Why is this entry closed?" paths={['/dashboard/platform/schedule/asap']}>Close</ActionButton>
                 </>
               ) : null}

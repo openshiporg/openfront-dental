@@ -39,7 +39,7 @@ export default async function ClaimsPage({ searchParams }: { searchParams: Promi
           </Row>
         )) : <Empty>Nothing here.</Empty>}
       </Section>
-      {d.unmatched ? <Meta>{d.unmatched} payment lines are waiting to be matched to a claim. <Link className="underline" href="/dashboard/platform/remittances">Open payments</Link></Meta> : null}
+      {d.unmatched ? <Meta>{d.unmatched} payment lines are waiting to be matched to a claim. <Link className="inline-flex min-h-11 items-center underline underline-offset-2 md:min-h-0" href="/dashboard/platform/remittances">Open payments</Link></Meta> : null}
     </Page>
   );
 }

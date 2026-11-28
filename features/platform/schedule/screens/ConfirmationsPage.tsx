@@ -37,9 +37,9 @@ export default async function ConfirmationsPage({ searchParams }: { searchParams
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs active={location.id} items={offices.map((l: any) => ({ key: l.id, label: officeName(l), href: `${base}?loc=${l.id}&date=${from}` }))} />
         <div className="flex items-center gap-2 text-sm">
-          <Link className="inline-flex min-h-11 items-center rounded-md border px-3 hover:bg-muted md:min-h-9" href={`${base}?loc=${location.id}&date=${addDays(from, -3)}`}>←</Link>
+          <Link aria-label="Earlier days" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3 hover:bg-muted md:min-h-9" href={`${base}?loc=${location.id}&date=${addDays(from, -3)}`}>←</Link>
           <span className="font-medium">{shortDay(from)} – {shortDay(to)}</span>
-          <Link className="inline-flex min-h-11 items-center rounded-md border px-3 hover:bg-muted md:min-h-9" href={`${base}?loc=${location.id}&date=${addDays(from, 3)}`}>→</Link>
+          <Link aria-label="Later days" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3 hover:bg-muted md:min-h-9" href={`${base}?loc=${location.id}&date=${addDays(from, 3)}`}>→</Link>
         </div>
       </div>
       <p className="text-sm text-muted-foreground">{unconfirmed.length} of {appts.length} visits not yet confirmed.</p>

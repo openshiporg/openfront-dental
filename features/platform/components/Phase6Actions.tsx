@@ -97,11 +97,11 @@ export function ImportPreviewForm({ locations, paths }: { locations: { id: strin
     }}>
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="space-y-1 text-sm"><span className="block font-medium">Where the file came from</span>
-          <select name="source" className="h-11 w-full rounded-md border bg-background px-3 text-sm"><option value="open_dental">Open Dental export</option><option value="generic_csv">Spreadsheet (CSV)</option></select></label>
+          <select name="source" className="h-11 w-full rounded-md border bg-background px-3 text-base md:text-sm"><option value="open_dental">Open Dental export</option><option value="generic_csv">Spreadsheet (CSV)</option></select></label>
         <label className="space-y-1 text-sm"><span className="block font-medium">Office</span>
-          <select name="locationId" className="h-11 w-full rounded-md border bg-background px-3 text-sm">{locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+          <select name="locationId" className="h-11 w-full rounded-md border bg-background px-3 text-base md:text-sm">{locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         <label className="space-y-1 text-sm"><span className="block font-medium">File</span>
-          <input name="file" type="file" accept=".json,.csv,text/csv,application/json" className="block min-h-11 w-full text-sm" /></label>
+          <input name="file" type="file" accept=".json,.csv,text/csv,application/json" className="block min-h-11 w-full text-base md:text-sm" /></label>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <span className="inline-flex rounded-lg bg-muted p-1"><button type="submit" disabled={pending} className={cn(pillClass, 'min-h-11')}>{pending ? 'Reading' : 'Read the file'}</button></span>

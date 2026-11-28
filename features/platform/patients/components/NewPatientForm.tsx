@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { runCommand } from '../../actions/commands';
 import { pillClass } from '../../components/ActionButton';
 
-const input = 'h-9 w-full rounded-md border bg-background px-3 text-sm';
+const input = 'h-11 w-full rounded-md border bg-background px-3 text-base md:h-9 md:text-sm';
 
 /**
  * Register a patient. The server checks for an existing record first (same birth date plus a similar
