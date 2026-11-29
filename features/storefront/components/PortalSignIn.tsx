@@ -37,7 +37,7 @@ const Heading = ({ title, children }: { title: string; children?: React.ReactNod
 )
 
 export function PortalSignIn() {
-  const [step, setStep] = useState<'email' | 'code' | 'opening' | 'in'>('email')
+  const [step, setStep] = useState<'start' | 'email' | 'code' | 'opening' | 'in'>('start')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [msg, setMsg] = useState('')
@@ -56,7 +56,7 @@ export function PortalSignIn() {
   }
   // Coming back in the same tab: the session from the emailed code is still good, so open the account straight away.
   useEffect(() => {
-    if (!sessionStorage.getItem(TOKEN)) return
+    if (!sessionStorage.getItem(TOKEN)) { setStep('email'); return }
     setEmail(sessionStorage.getItem(`${TOKEN}-email`) ?? '')
     setStep('opening')
     load().catch(() => { sessionStorage.removeItem(TOKEN); setStep('email') })
@@ -70,6 +70,8 @@ export function PortalSignIn() {
     await load()
   })
 
+  // Until the browser has said whether a session exists, show neither the sign-in form nor the account.
+  if (step === 'start') return <div className="min-h-72" aria-busy="true" />
   if (step === 'opening') return <div><Heading title="Your account" /><p role="status" className="text-lg text-[#4c5a58]">Opening your account.</p></div>
   if (step === 'in') {
     return (
