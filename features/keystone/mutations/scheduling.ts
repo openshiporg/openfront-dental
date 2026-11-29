@@ -37,7 +37,7 @@ export async function findAvailability(_root: unknown, args: { locationId: strin
   return availability(context.prisma, { ...args, onlineOnly: false, leadMinutes: 0 })
 }
 
-export async function availability(db: any, args: { locationId: string; typeId: string; fromDate: string; days?: number | null; providerId?: string | null; operatoryIds?: string[] | null; patientId?: string | null; limit?: number | null; onlineOnly: boolean; leadMinutes: number; horizonDays?: number }) {
+export async function availability(db: any, args: { locationId: string; typeId: string; fromDate: string; days?: number | null; providerId?: string | null; operatoryIds?: string[] | null; patientId?: string | null; limit?: number | null; perDay?: number | null; onlineOnly: boolean; leadMinutes: number; horizonDays?: number }) {
   const days = Math.min(Math.max(1, Number(args.days ?? 7)), args.horizonDays ?? MAX_SEARCH_DAYS)
   const type = await db.appointmentType.findUnique({ where: { id: args.typeId } })
   if (!type || !type.isActive || (args.onlineOnly && !type.onlineBookable)) throw new DomainError(Codes.INVALID_INPUT, 'That appointment type is not available.', { field: 'typeId' })
@@ -47,7 +47,10 @@ export async function availability(db: any, args: { locationId: string; typeId: 
   const now = new Date()
   const limit = Math.min(Math.max(1, Number(args.limit ?? 50)), 200)
   const slots: { operatoryId: string; providerId: string | null; startsAt: string; endsAt: string; localDate: string }[] = []
-  for (let i = 0; i < days && slots.length < limit; i += 1) {
+  // With perDay, every day in the range gets its own share of times (one per start time, earliest first), so a busy
+  // first few days cannot use up the whole answer and hide the following week.
+  const perDay = args.perDay ? Math.min(Math.max(1, Number(args.perDay)), 60) : 0
+  for (let i = 0; i < days && (perDay || slots.length < limit); i += 1) {
     const date = addDays(args.fromDate, i)
     const day = await loadLocationDay(db, args.locationId, date)
     if (!day.windows.length) continue
@@ -63,13 +66,15 @@ export async function availability(db: any, args: { locationId: string; typeId: 
       windows: day.windows, typeId: type.id, durationMinutes: patternUnits(pattern) * unitMinutes, unitMinutes, bufferAfterMinutes: 0,
       chairBusy, providerBusy, patientBusy: patientBusy.map((b: any) => ({ startMs: b.startsAt.getTime(), endMs: b.endsAt.getTime() })),
       pattern, nowMs: now.getTime(), leadMinutes: args.leadMinutes, onlineOnly: args.onlineOnly, operatoryIds: args.operatoryIds ?? undefined,
-      providerId: args.providerId ?? null, limit: limit - slots.length,
+      providerId: args.providerId ?? null, limit: perDay ? undefined : limit - slots.length,
     })
     // Supervision is a booking-time rule; drop slots a hard pack would refuse.
     const usable = type.requiresDentistOnSite && (day.supervision.enforcement === 'hard' || args.onlineOnly) && !day.supervision.hygieneGeneralAllowed
       ? found.filter(s => day.windows.some(w => w.providerType === 'dentist' && w.startMs <= s.startMs && s.endMs <= w.endMs))
       : found
-    for (const s of usable) slots.push({ operatoryId: s.operatoryId, providerId: s.providerId, startsAt: new Date(s.startMs).toISOString(), endsAt: new Date(s.endMs).toISOString(), localDate: date })
+    const seen = new Set<number>()
+    const share = perDay ? [...usable].sort((a, b) => a.startMs - b.startMs || a.operatoryId.localeCompare(b.operatoryId)).filter(s => (seen.has(s.startMs) ? false : (seen.add(s.startMs), true))).slice(0, perDay) : usable
+    for (const s of share) slots.push({ operatoryId: s.operatoryId, providerId: s.providerId, startsAt: new Date(s.startMs).toISOString(), endsAt: new Date(s.endMs).toISOString(), localDate: date })
   }
   return { typeId: type.id, unitMinutes, durationMinutes: patternUnits(pattern) * unitMinutes, slots }
 }

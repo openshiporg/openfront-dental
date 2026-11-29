@@ -91,7 +91,7 @@ export async function publicAvailability(_root: unknown, args: { slug: string; l
   if (from > lastDay) return { slots: [], durationMinutes: 0 }
   const result = await availability(context.prisma, {
     locationId: policy.locationId, typeId: args.typeId, fromDate: from, days: Math.min(Number(args.days ?? 7), 14), providerId: args.providerId,
-    onlineOnly: true, leadMinutes: policy.leadTimeHours * 60, limit: 120, horizonDays: 14,
+    onlineOnly: true, leadMinutes: policy.leadTimeHours * 60, perDay: 60, horizonDays: 14,
   })
   return {
     durationMinutes: result.durationMinutes,

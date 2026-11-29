@@ -60,7 +60,10 @@ export function BookingPanel({ site }: { site: Site }) {
   }, [site.slug, locationId, typeId])
 
   const days = useMemo(() => [...new Set((slots ?? []).map(s => s.localDate))], [slots])
-  const daySlots = (slots ?? []).filter(s => s.localDate === day).slice(0, 8)
+  const allDaySlots = (slots ?? []).filter(s => s.localDate === day)
+  const [allTimes, setAllTimes] = useState(false)
+  useEffect(() => { setAllTimes(false) }, [day, typeId, locationId])
+  const daySlots = allTimes ? allDaySlots : allDaySlots.slice(0, 8)
   const tz = location?.timeZone ?? 'America/New_York'
   const tomorrow = useMemo(() => new Date(Date.now() + 86_400_000).toLocaleDateString('en-CA', { timeZone: tz }), [tz])
   const dayName = (d: string) => (d === tomorrow ? `Tomorrow, ${dayLabel(d)}` : dayLabel(d))
@@ -154,6 +157,7 @@ export function BookingPanel({ site }: { site: Site }) {
                 </li>
               ))}
             </ul>
+            {!allTimes && allDaySlots.length > daySlots.length ? <button type="button" onClick={() => setAllTimes(true)} className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4">Show later times ({allDaySlots.length - daySlots.length} more)</button> : null}
           </>
         )}
       </div>
