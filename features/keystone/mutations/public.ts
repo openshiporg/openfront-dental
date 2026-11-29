@@ -64,7 +64,7 @@ export async function readSite(context: Pick<Ctx, 'prisma'>, slug: string) {
   const unit = (await context.prisma.practiceSettings.findUnique({ where: { id: 1 }, select: { scheduleUnitMinutes: true } }))?.scheduleUnitMinutes ?? 10
   return {
     slug: site.slug, headline: site.headline, about: site.about, services: site.services, seo: site.seo, brand: site.brand,
-    practiceName: practice?.displayName ?? '', sample: practice?.isSynthetic ? 'Sample practice: synthetic data' : null,
+    practiceName: practice?.displayName ?? '',
     providers: site.providersShown.map((p: any) => ({ id: p.id, name: p.displayName, kind: p.providerType, specialty: p.specialty })),
     locations: locations.map((l: any) => {
       const policy = policies.find((p: any) => p.locationId === l.id)

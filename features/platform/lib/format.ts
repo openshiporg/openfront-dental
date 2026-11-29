@@ -130,7 +130,7 @@ const WORDS: Record<string, string> = {
   // messaging and consent
   appointment_reminders: 'appointment reminders', payment_reminders: 'payment reminders', billing_statements: 'billing statements', marketing: 'marketing', recall: 'recall',
   replied_confirm: 'replied to confirm', replied_cancel: 'replied to cancel', replied_other: 'replied', queued: 'queued', sent: 'sent', delivered: 'delivered', failed: 'failed', suppressed: 'suppressed',
-  granted: 'granted', revoked: 'withdrawn', quiet_hours: 'quiet hours', no_consent: 'no consent', opted_out: 'opted out', synthetic: 'fictional record',
+  granted: 'granted', revoked: 'withdrawn', quiet_hours: 'quiet hours', no_consent: 'no consent', opted_out: 'opted out',
   // staff and licences
   dental_licence: 'dental license', hygiene_licence: 'hygiene license', da_radiography: 'radiography permit', sedation_permit: 'sedation permit', state_controlled_substance: 'state controlled-substance registration',
   full_time: 'full-time', part_time: 'part-time', invited: 'invited', disabled: 'disabled', suspended: 'suspended',

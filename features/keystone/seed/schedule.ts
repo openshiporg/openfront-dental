@@ -289,7 +289,7 @@ export async function seedPhase1(uow: UnitOfWork, actor: Actor) {
     created.messageTemplates += 1
   }
   if (!(await tx.storefrontSite.findUnique({ where: { id: 'seed_site' } }))) {
-    await tx.storefrontSite.create({ data: { id: 'seed_site', slug: 'bayview', headline: 'Family dentistry on Tampa Bay', about: 'Sample practice: synthetic data.', services: [{ name: 'Cleanings and check-ups' }, { name: 'Fillings and crowns' }, { name: 'Emergency visits' }] as never, isPublished: true, isSynthetic: true, providersShown: { connect: [{ id: 'seed_prov_okafor' }, { id: 'seed_prov_reyes' }, { id: 'seed_prov_natarajan' }, { id: 'seed_prov_hale' }] } } })
+    await tx.storefrontSite.create({ data: { id: 'seed_site', slug: 'bayview', headline: 'Family dentistry on Tampa Bay', about: 'Bayview Family Dental looks after families around Tampa Bay from two offices, in St. Petersburg and Tampa. We see children and adults for check-ups, cleanings, fillings, crowns and same-day emergency visits.', services: [{ name: 'Cleanings and check-ups' }, { name: 'Fillings and crowns' }, { name: 'Emergency visits' }] as never, isPublished: true, isSynthetic: true, providersShown: { connect: [{ id: 'seed_prov_okafor' }, { id: 'seed_prov_reyes' }, { id: 'seed_prov_natarajan' }, { id: 'seed_prov_hale' }] } } })
     created.storefront = 1
   }
   // Portal: one parent with self + guardian scope for a child.

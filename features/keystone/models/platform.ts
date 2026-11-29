@@ -21,7 +21,7 @@ export const PracticeSettings = list({
   fields: {
     legalName: text({ validation: { isRequired: true }, defaultValue: 'Openfront Dental' }),
     displayName: text({ validation: { isRequired: true }, defaultValue: 'Openfront Dental' }),
-    isSynthetic: checkbox({ defaultValue: false, ...readOnly, ui: { ...readOnly.ui, description: 'Sample practice: synthetic data. Synthetic records can never reach a live adapter.' } }),
+    isSynthetic: checkbox({ defaultValue: false, ...readOnly, ui: { ...readOnly.ui, createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     defaultTimeZone: text({ defaultValue: 'America/New_York', validation: { isRequired: true } }),
     currencyCode: text({ defaultValue: 'USD', validation: { isRequired: true, match: { regex: /^[A-Z]{3}$/ } } }),
     toothNumbering: choice(['universal', 'fdi', 'palmer'], 'universal'),
