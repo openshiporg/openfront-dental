@@ -358,18 +358,21 @@ export async function realisedOutcome(tx: Tx | Db, row: { kind: string; status: 
   if (row.status !== 'executed') return null
   const p = row.payload ?? {}
   if (row.kind === 'fill_slot') {
+    if (!p.patientId) return null
     const booked = await (tx as any).appointment.count({ where: { patientId: p.patientId, startsAt: { gt: now }, status: { in: ['scheduled', 'confirmed'] } } })
     return booked ? { state: 'achieved', text: 'The patient has a visit booked again.' } : { state: 'waiting', text: 'On the earlier-visit list; no visit booked yet.' }
   }
   if (row.kind === 'recall_outreach') {
-    const r = await (tx as any).patientRecall.findUnique({ where: { id: p.recallId }, select: { patientId: true } })
+    const r = p.recallId ? await (tx as any).patientRecall.findUnique({ where: { id: p.recallId }, select: { patientId: true } }) : null
     const booked = r ? await (tx as any).appointment.count({ where: { patientId: r.patientId, startsAt: { gt: now }, status: { in: ['scheduled', 'confirmed'] } } }) : 0
     return booked ? { state: 'achieved', text: 'The patient has a visit booked.' } : { state: 'waiting', text: 'Message prepared; no visit booked yet.' }
   }
   if (row.kind === 'verify_eligibility') {
-    const c = await (tx as any).coverage.findUnique({ where: { id: p.coverageId }, select: { verificationLevel: true } })
+    const c = p.coverageId ? await (tx as any).coverage.findUnique({ where: { id: p.coverageId }, select: { verificationLevel: true } }) : null
     return c && c.verificationLevel !== 'unverified' ? { state: 'achieved', text: 'Benefits are checked.' } : { state: 'waiting', text: 'The benefit check is still open.' }
   }
+  // Only the two claim suggestions are measured against a claim; a booking or a confirmation has no claim to look up.
+  if ((row.kind !== 'fix_claim' && row.kind !== 'claim_status_inquiry') || !p.claimId) return null
   const claim = await (tx as any).claim.findUnique({ where: { id: p.claimId }, select: { status: true, adjudicationOutcome: true } })
   if (!claim) return null
   if (row.kind === 'fix_claim') return ['released', 'submitted', 'acknowledged', 'pending_payer', 'adjudicated', 'closed'].includes(claim.status) ? { state: 'achieved', text: 'The fixed claim went back to the payer.' } : { state: 'waiting', text: 'The claim is being corrected.' }

@@ -8,6 +8,7 @@ import type { Permission } from '../../keystone/access'
 
 export const PLATFORM_PAGE_PERMISSIONS = {
   audit: ['canReadAudit'],
+  assistant: ['canReadSignals', 'canDecideProposals', 'canDecideClaimProposals'],
   labs: ['canManageLabCases'],
   prescriptions: ['canPrescribe'],
   reviews: ['canReplyReviews'],

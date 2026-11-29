@@ -1,4 +1,4 @@
-import { q, practiceTimeZone } from '../../lib/server';
+import { q, practiceTimeZone, requirePage } from '../../lib/server';
 import { when } from '../../lib/format';
 import { Page, Section, Row, Empty, Meta, TitleLine } from '../../components/ui';
 import { ActionButton } from '../../components/ActionButton';
@@ -13,12 +13,18 @@ const STATUS_TEXT: Record<string, string> = { validated: 'waiting for you', prop
  */
 export default async function AssistantPage() {
   const tz = await practiceTimeZone();
-  let data: any;
+  await requirePage('assistant');
+  // The checks are safe to repeat. If a run fails, the list below still shows what was found before.
   try {
     await q(`mutation Run($k: String!) { runSignalChecks(idempotencyKey: $k) }`, { k: `home:${new Date().toISOString().slice(0, 13)}:${Math.random().toString(36).slice(2, 10)}` });
+  } catch {
+    // Nothing to do here: the page still loads the earlier findings.
+  }
+  let data: any;
+  try {
     data = (await q<any>(`{ aiHome }`)).aiHome;
   } catch {
-    return <Page title="Assistant"><Empty>Your role is not allowed to see the assistant's suggestions.</Empty></Page>;
+    return <Page title="Assistant"><Empty>The assistant's suggestions could not be loaded just now. Reload the page to try again.</Empty></Page>;
   }
   const waiting = data.proposals.filter((p: any) => ['validated', 'proposed'].includes(p.status));
   const past = data.proposals.filter((p: any) => !['validated', 'proposed'].includes(p.status));
