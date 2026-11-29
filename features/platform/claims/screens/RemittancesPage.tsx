@@ -32,14 +32,14 @@ export default async function RemittancesPage() {
             </details>
           </Row>
         ))}</ShowMore> : null}
-        {heldLinked.map((h) => (
+        <ShowMore>{heldLinked.map((h) => (
           <Row key={h.id} className="items-start">
             <span className="min-w-0 flex-1"><span className="flex items-baseline justify-between gap-3"><TitleLine>Claim {h.claim?.ref ?? h.patientControlNumber}</TitleLine><span className="shrink-0 font-medium tabular-nums">{money(h.paidMinor)}</span></span><Meta>{h.remittance?.payer?.name} · held{h.remittance?.exceptionNote ? `: ${h.remittance.exceptionNote}` : ''}</Meta></span>
             <details><summary className="inline-flex min-h-11 items-center md:min-h-0 cursor-pointer text-sm font-medium">Post to the claim</summary>
               <div className="pt-2"><CommandForm op="matchRemittance" submitLabel="Post" paths={paths} columns={1} fixed={{ remittanceClaimId: h.id, claimId: h.claim?.id }} fields={[]} /></div>
             </details>
           </Row>
-        ))}
+        ))}</ShowMore>
         {!(d.held as any[]).length && !heldLinked.length ? <Empty>Every payment line matched a claim.</Empty> : null}
       </Section>
       <Section title="Denied lines to work">
