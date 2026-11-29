@@ -12,7 +12,8 @@ export default async function CallPage({ params }: { params: Promise<{ id: strin
     patient { firstName lastName } location { name } agentRun { id }
   } }`, { id }).catch(() => ({ callRecord: null }))]);
   const c = d.callRecord;
-  if (!c) notFound();
+  // The calls list shows calls taken on the phone line or logged by hand; a record of any other kind is not a call to open.
+  if (!c || !['manual', 'twilio'].includes(c.adapter)) notFound();
   const turns = (Array.isArray(c.transcript) ? c.transcript : []) as { who: string; text: string }[];
   const tools = (Array.isArray(c.toolCalls) ? c.toolCalls : []) as { tool: string; ok: boolean; proposes: string | null }[];
   return (
