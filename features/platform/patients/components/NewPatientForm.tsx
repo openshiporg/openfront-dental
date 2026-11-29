@@ -7,6 +7,16 @@ import { pillClass } from '../../components/ActionButton';
 
 const input = 'h-11 w-full rounded-md border bg-background px-3 text-base md:h-9 md:text-sm';
 
+/** 04/27/1988, 4-27-1988, 04271988 or 1988-04-27 as a calendar day; null when it is not a real past date. */
+function birthDate(text: string): string | null {
+  const m = /^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{4})$/.exec(text) ?? /^(\d{2})(\d{2})(\d{4})$/.exec(text);
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  const [y, mo, d] = m ? [Number(m[3]), Number(m[1]), Number(m[2])] : iso ? [Number(iso[1]), Number(iso[2]), Number(iso[3])] : [0, 0, 0];
+  const date = new Date(Date.UTC(y, mo - 1, d));
+  if (y < 1900 || date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d || date.getTime() > Date.now()) return null;
+  return date.toISOString().slice(0, 10);
+}
+
 /**
  * Register a patient. The server checks for an existing record first (same birth date plus a similar
  * name or a shared phone/email) and refuses with the candidates; the desk either opens that record or
@@ -24,12 +34,16 @@ export function NewPatientForm({ locations }: { locations: { id: string; code: s
     if (!form.current) return;
     const f = new FormData(form.current);
     const v = (name: string) => String(f.get(name) ?? '').trim();
+    const missing = [['firstName', 'first name'], ['lastName', 'last name'], ['dateOfBirth', 'date of birth']].filter(([n]) => !v(n)).map(([, t]) => t);
+    if (missing.length) { setError('Enter the ' + (missing.length > 1 ? missing.slice(0, -1).join(', ') + ' and ' + missing[missing.length - 1] : missing[0]) + '.'); return; }
+    const born = birthDate(v('dateOfBirth'));
+    if (!born) { setError('Enter the date of birth as month, day and year, for example 04/27/1988.'); return; }
     const contacts = [
       ...(v('mobile') ? [{ kind: 'mobile', value: v('mobile'), isPrimary: true }] : []),
       ...(v('email') ? [{ kind: 'email', value: v('email'), isPrimary: true }] : []),
     ];
     const data = {
-      firstName: v('firstName'), lastName: v('lastName'), preferredName: v('preferredName') || undefined, dateOfBirth: v('dateOfBirth'),
+      firstName: v('firstName'), lastName: v('lastName'), preferredName: v('preferredName') || undefined, dateOfBirth: born,
       sexAssignedAtBirth: v('sex') || undefined, preferredLanguage: v('language') || undefined, homeLocationId: v('homeLocationId'), contacts,
     };
     const variables = { data, acknowledgeDuplicates: acknowledgeDuplicates || undefined };
@@ -51,12 +65,12 @@ export function NewPatientForm({ locations }: { locations: { id: string; code: s
   };
 
   return (
-    <form ref={form} className="space-y-3" onSubmit={(e) => { e.preventDefault(); setDuplicate(false); submit(false); }}>
+    <form ref={form} noValidate className="space-y-3" onSubmit={(e) => { e.preventDefault(); setDuplicate(false); submit(false); }}>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label className="space-y-1 text-sm"><span className="font-medium">First name *</span><input name="firstName" required className={input} /></label>
         <label className="space-y-1 text-sm"><span className="font-medium">Last name *</span><input name="lastName" required className={input} /></label>
         <label className="space-y-1 text-sm"><span className="font-medium">Preferred name</span><input name="preferredName" className={input} /></label>
-        <label className="space-y-1 text-sm"><span className="font-medium">Date of birth *</span><input name="dateOfBirth" type="date" required className={input} /></label>
+        <label className="space-y-1 text-sm"><span className="font-medium">Date of birth *</span><input name="dateOfBirth" inputMode="numeric" autoComplete="off" placeholder="MM/DD/YYYY" required className={input} /></label>
         <label className="space-y-1 text-sm"><span className="font-medium">Sex assigned at birth</span>
           <select name="sex" className={input} defaultValue="unknown"><option value="unknown">Not recorded</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select>
         </label>
