@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { q, practiceTimeZone, requirePage, holdsAny } from '../../lib/server';
 import { calendarDate, title, when } from '../../lib/format';
 import { practiceToday, daysBetween } from '../../lib/today';
-import { Page, Section, Row, Empty, Meta, TitleLine, Stat } from '../../components/ui';
+import { ShowMore, Page, Section, Row, Empty, Meta, TitleLine, Stat } from '../../components/ui';
 import { ActionButton, summaryClass } from '../../components/ActionButton';
 import { CommandForm } from '../../components/CommandForm';
 import { DownloadButton } from '../../components/Phase6Actions';
@@ -57,7 +57,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams?: Pro
 
       {d ? (
         <Section title="Patient privacy requests (30 days to answer)">
-          {requests.length ? requests.map((r) => (
+          {requests.length ? <ShowMore>{requests.map((r) => (
             <Row key={r.id} className="items-start">
               <span className="min-w-0 flex-1">
                 <TitleLine status={r.status === 'open' || r.status === 'extended' ? (r.dueOn.slice(0, 10) < today ? 'overdue' : null) : r.status}>{r.patient?.firstName} {r.patient?.lastName} · {RIGHTS.find((k) => k.value === r.kind)?.label ?? title(r.kind)}</TitleLine>
@@ -75,7 +75,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams?: Pro
                 ) : null}
               </span>
             </Row>
-          )) : <Empty>No requests yet.</Empty>}
+          ))}</ShowMore> : <Empty>No requests yet.</Empty>}
           <details><summary className={summaryClass}>Log a request</summary>
             <div className="pt-2"><CommandForm op="openRightsRequest" submitLabel="Log request" paths={paths} columns={2} fixed={{ receivedOn: today }} fields={[
               { name: 'patientId', label: 'Patient', kind: 'select', required: true, options: patients },
@@ -87,9 +87,9 @@ export default async function PrivacyPage({ searchParams }: { searchParams?: Pro
 
       {d ? (
         <Section title="Who records were shared with">
-          {(d.accountingOfDisclosures as any[]).length ? (d.accountingOfDisclosures as any[]).map((a) => (
+          {(d.accountingOfDisclosures as any[]).length ? <ShowMore>{(d.accountingOfDisclosures as any[]).map((a) => (
             <Row key={a.id}><span className="min-w-0"><TitleLine>{a.patient?.firstName} {a.patient?.lastName} → {a.recipient}</TitleLine><Meta>{calendarDate(a.disclosedOn, 'date')} · {a.purpose}{a.description ? ` · ${a.description}` : ''}</Meta></span></Row>
-          )) : <Empty>Nothing recorded.</Empty>}
+          ))}</ShowMore> : <Empty>Nothing recorded.</Empty>}
           <details><summary className={summaryClass}>Record a disclosure</summary>
             <div className="pt-2"><CommandForm op="recordDisclosure" submitLabel="Record" paths={paths} columns={2} fixed={{ disclosedOn: today }} fields={[
               { name: 'patientId', label: 'Patient', kind: 'select', required: true, options: patients },
@@ -103,22 +103,22 @@ export default async function PrivacyPage({ searchParams }: { searchParams?: Pro
 
       {d ? (
         <Section title="Records exports">
-          {(d.exportJobs as any[]).length ? (d.exportJobs as any[]).map((e) => (
+          {(d.exportJobs as any[]).length ? <ShowMore>{(d.exportJobs as any[]).map((e) => (
             <Row key={e.id}><span className="min-w-0"><TitleLine>{e.patient?.firstName} {e.patient?.lastName}</TitleLine><Meta>{e.ref} · {Math.max(1, Math.round(Number(e.byteCount ?? 0) / 1024))} KB · {when(e.createdAt, tz, 'dayTime')}{e.requestedBy?.name ? ` · by ${e.requestedBy.name}` : ''}</Meta></span></Row>
-          )) : <Empty>No records exported yet. Use “Export records” on an access request.</Empty>}
+          ))}</ShowMore> : <Empty>No records exported yet. Use “Export records” on an access request.</Empty>}
         </Section>
       ) : null}
 
       {glass ? (
         <Section title="Emergency access">
-          {glassRows.length ? glassRows.map((g) => (
+          {glassRows.length ? <ShowMore>{glassRows.map((g) => (
             <Row key={g.id} className="items-start"><span className="min-w-0 flex-1">
               <TitleLine status={g.status}>{g.user?.name ?? 'Someone'} · {g.kind === 'records_override' ? 'opened restricted records' : 'worked outside their office'}</TitleLine>
               <Meta>{when(g.openedAt, tz, 'dayTime')}{g.location?.name ? ` · ${g.location.name}` : ''} · {title(g.status)}</Meta>
               <Meta>Reason given: {g.reason}</Meta>
               {g.reviewNote ? <Meta>Review: {g.reviewNote}</Meta> : null}
             </span></Row>
-          )) : <Empty>No emergency access has been used.</Empty>}
+          ))}</ShowMore> : <Empty>No emergency access has been used.</Empty>}
         </Section>
       ) : null}
 
@@ -127,14 +127,14 @@ export default async function PrivacyPage({ searchParams }: { searchParams?: Pro
           <Link href={`/dashboard/platform/privacy?${new URLSearchParams({ ...(user ? { user } : {}), ...(all ? {} : { all: '1' }) })}`} className="inline-flex min-h-11 items-center text-sm underline">{all ? 'Only reads that showed records' : 'Include reads with no records'}</Link>
           {user ? <Link href={`/dashboard/platform/privacy${all ? '?all=1' : ''}`} className="inline-flex min-h-11 items-center text-sm underline">Show everyone</Link> : null}
         </span>}>
-          {(reads.phiReadAudits as any[]).length ? (reads.phiReadAudits as any[]).map((r) => (
+          {(reads.phiReadAudits as any[]).length ? <ShowMore>{(reads.phiReadAudits as any[]).map((r) => (
             <Row key={r.id} className="items-start"><span className="min-w-0 flex-1">
               <TitleLine status={r.success ? null : 'failed'}>
                 {r.actorUser ? <Link href={`/dashboard/platform/privacy?user=${r.actorUser.id}`} className="inline-flex min-h-11 items-center underline-offset-2 hover:underline">{r.actorUser.name}</Link> : <span>{r.actorAgent?.name ?? 'System'}</span>}
               </TitleLine>
               <Meta>{when(r.at, tz, 'dayTime')} · {PURPOSE[r.purpose] ?? title(r.purpose)} · {r.recordCount} record{r.recordCount === 1 ? '' : 's'} · {((r.listKeys as string[]) ?? []).map((k) => title(k.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase())).join(', ')}</Meta>
             </span></Row>
-          )) : <Empty>No reads recorded{user ? ' for this person' : ''}.</Empty>}
+          ))}</ShowMore> : <Empty>No reads recorded{user ? ' for this person' : ''}.</Empty>}
         </Section>
       ) : null}
     </Page>

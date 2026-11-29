@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { q, practiceTimeZone } from '../../lib/server';
 import { money, when, calendarDate, title } from '../../lib/format';
-import { Page, Section, Row, Empty, Meta, TitleLine } from '../../components/ui';
+import { ShowMore, Page, Section, Row, Empty, Meta, TitleLine } from '../../components/ui';
 import { ActionButton } from '../../components/ActionButton';
 import { CommandForm } from '../../components/CommandForm';
 
@@ -24,14 +24,14 @@ export default async function RemittancesPage() {
   return (
     <Page title="Insurance payments">
       <Section title="Waiting for a person">
-        {(d.held as any[]).length ? (d.held as any[]).map((h) => (
+        {(d.held as any[]).length ? <ShowMore>{(d.held as any[]).map((h) => (
           <Row key={h.id} className="items-start">
             <span className="min-w-0 flex-1"><span className="flex items-baseline justify-between gap-3"><TitleLine>Claim {h.patientControlNumber}</TitleLine><span className="shrink-0 font-medium tabular-nums">{money(h.paidMinor)}</span></span><Meta>{h.remittance?.payer?.name} · no claim of ours matches</Meta></span>
             <details><summary className="inline-flex min-h-11 items-center md:min-h-0 cursor-pointer text-sm font-medium">Match to a claim</summary>
               <div className="pt-2"><CommandForm op="matchRemittance" submitLabel="Match and post" paths={paths} columns={1} fixed={{ remittanceClaimId: h.id }} fields={[{ name: 'claimId', label: 'Claim', kind: 'select', required: true, options: (d.claims as any[]).map((c) => ({ value: c.id, label: `${c.patient?.firstName} ${c.patient?.lastName} · ${c.ref}` })) }]} /></div>
             </details>
           </Row>
-        )) : null}
+        ))}</ShowMore> : null}
         {heldLinked.map((h) => (
           <Row key={h.id} className="items-start">
             <span className="min-w-0 flex-1"><span className="flex items-baseline justify-between gap-3"><TitleLine>Claim {h.claim?.ref ?? h.patientControlNumber}</TitleLine><span className="shrink-0 font-medium tabular-nums">{money(h.paidMinor)}</span></span><Meta>{h.remittance?.payer?.name} · held{h.remittance?.exceptionNote ? `: ${h.remittance.exceptionNote}` : ''}</Meta></span>
@@ -43,18 +43,18 @@ export default async function RemittancesPage() {
         {!(d.held as any[]).length && !heldLinked.length ? <Empty>Every payment line matched a claim.</Empty> : null}
       </Section>
       <Section title="Denied lines to work">
-        {(d.denials as any[]).length ? (d.denials as any[]).map((n) => (
+        {(d.denials as any[]).length ? <ShowMore>{(d.denials as any[]).map((n) => (
           <Row key={n.id} href={`/dashboard/platform/claims/${n.claim?.id}`} className="items-start">
             <span className="min-w-0 flex-1"><span className="flex items-baseline justify-between gap-3"><TitleLine status={n.status}>{n.claim?.patient?.firstName} {n.claim?.patient?.lastName}</TitleLine><span className="shrink-0 font-medium tabular-nums">{money(n.amountMinor)}</span></span><Meta>{advice.get(n.carc) ?? `Payer reason ${n.carc}`} · {title(n.preventableClass)}</Meta></span>
           </Row>
-        )) : <Empty>No open denials.</Empty>}
+        ))}</ShowMore> : <Empty>No open denials.</Empty>}
       </Section>
       <Section title="Received">
-        {(d.remittances as any[]).length ? (d.remittances as any[]).map((r) => (
+        {(d.remittances as any[]).length ? <ShowMore>{(d.remittances as any[]).map((r) => (
           <Row key={r.id} className="items-start">
             <span className="min-w-0 flex-1"><span className="flex items-baseline justify-between gap-3"><TitleLine status={r.status === 'posted' ? null : r.status}>{r.payer?.name ?? 'Insurance'} · {r.ref}</TitleLine><span className="shrink-0 font-medium tabular-nums">{money(r.totalPaidMinor)}</span></span><Meta>{title(r.paymentMethod)} · {r.paymentDate ? calendarDate(r.paymentDate, 'date') : when(r.createdAt, tz, 'day')}{r.exceptionNote ? ` · ${r.exceptionNote}` : ''}</Meta></span>
           </Row>
-        )) : <Empty>No insurance payments received yet.</Empty>}
+        ))}</ShowMore> : <Empty>No insurance payments received yet.</Empty>}
       </Section>
       <Section title="Enter a paper explanation of benefits">
         <details><summary className="inline-flex min-h-11 items-center md:min-h-0 cursor-pointer text-sm font-medium">New entry</summary>

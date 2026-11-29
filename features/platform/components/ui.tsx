@@ -1,3 +1,4 @@
+import * as React from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { PageContainer } from '@/features/dashboard/components/PageContainer';
@@ -73,6 +74,21 @@ export function Section({ title, aside, keepTitleOnOneLine, children }: { title:
       </div>
       {children}
     </section>
+  );
+}
+
+/** A long list on one page: the first few rows, then the rest behind one tap, so a phone page is not thousands of pixels tall. */
+export function ShowMore({ children, first = 8 }: { children: React.ReactNode; first?: number }) {
+  const rows = React.Children.toArray(children);
+  if (rows.length <= first + 2) return <>{rows}</>;
+  return (
+    <>
+      {rows.slice(0, first)}
+      <details className="group">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-medium underline underline-offset-4 group-open:hidden [&::-webkit-details-marker]:hidden">Show {rows.length - first} more</summary>
+        {rows.slice(first)}
+      </details>
+    </>
   );
 }
 

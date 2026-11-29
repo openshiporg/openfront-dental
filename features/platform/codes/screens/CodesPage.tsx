@@ -1,6 +1,6 @@
 import { q } from '../../lib/server';
 import { when, title, calendarDate } from '../../lib/format';
-import { Page, Section, Row, Empty, Meta, Stat, Tabs, TitleLine } from '../../components/ui';
+import { ShowMore, Page, Section, Row, Empty, Meta, Stat, Tabs, TitleLine } from '../../components/ui';
 import { ActionButton } from '../../components/ActionButton';
 import { CommandForm } from '../../components/CommandForm';
 
@@ -31,12 +31,12 @@ export default async function CodesPage({ searchParams }: { searchParams?: Promi
             <input name="q" defaultValue={search} placeholder="Search code or name" className="h-11 min-w-0 flex-1 rounded-md border bg-background px-3 text-base md:h-9 md:text-sm" />
             <button className="h-11 rounded-md border px-3 text-sm md:h-9 font-medium" type="submit">Search</button>
           </form>
-          {(d.procedureCodes as any[]).length ? (d.procedureCodes as any[]).map((c) => (
+          {(d.procedureCodes as any[]).length ? <ShowMore first={20}>{(d.procedureCodes as any[]).map((c) => (
             <Row key={c.id}>
               <span className="min-w-0"><span className="font-mono text-xs text-muted-foreground">{c.code}</span> <span className="font-medium">{c.nomenclature}</span><br /><Meta>{c.patientFriendlyName} · {title(c.category)} · {title(c.areaRule)}{c.requiresSurfaces ? ` · up to ${c.maxSurfaces ?? 5} surfaces` : ''}</Meta></span>
               <Meta>{c.codeSystem?.key}</Meta>
             </Row>
-          )) : <Empty>No codes match.</Empty>}
+          ))}</ShowMore> : <Empty>No codes match.</Empty>}
         </Section>
       ) : (
         <>

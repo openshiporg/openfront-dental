@@ -4,7 +4,7 @@ import { calendarDate, label, title, languageName, chartLabel, officeName } from
 import { Page, Section, Row, Empty, Meta, Tabs, TitleLine } from '../../components/ui';
 import { NewPatientForm } from '../components/NewPatientForm';
 
-const PAGE = 50;
+const PAGE = 25;
 
 /** A typed date of birth: 03/14/1988, 3/14/1988 or 1988-03-14 → "1988-03-14". */
 function birthDate(text: string) {
