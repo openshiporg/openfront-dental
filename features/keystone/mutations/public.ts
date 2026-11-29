@@ -103,7 +103,7 @@ export async function publicAvailability(_root: unknown, args: { slug: string; l
  * Hold a time for the person filling in the form (default 10 minutes). The answer carries a hold
  * token; only its hash is stored, so the token is the proof of ownership at submit.
  */
-export async function publicHoldSlot(_root: unknown, args: { slug: string; locationId?: string | null; typeId: string; operatoryId: string; startsAt: string; providerId?: string | null; captchaToken?: string | null; idempotencyKey: string }, context: Ctx) {
+export async function publicHoldSlot(_root: unknown, args: { slug: string; locationId?: string | null; typeId: string; operatoryId: string; startsAt: string; providerId?: string | null; captchaToken?: string | null; replaceHoldId?: string | null; replaceHoldToken?: string | null; idempotencyKey: string }, context: Ctx) {
   const { policy, limits } = await siteAndPolicy(context.prisma, args.slug, args.locationId)
   await enforcePublicLimit(context.prisma, { scope: 'hold', req: context.req, limits })
   assertTypeAllowed(policy, args.typeId)
@@ -114,7 +114,13 @@ export async function publicHoldSlot(_root: unknown, args: { slug: string; locat
   if (startsAt.getTime() < Date.now() + policy.leadTimeHours * 3_600_000) throw new DomainError(Codes.OUTSIDE_TEMPLATE, 'That time is too soon to book online. Please call the office.')
   const token = randomBytes(24).toString('base64url')
   const { idempotencyKey, ...params } = args
-  const result = await command(context.prisma, { name: 'public.hold', actor, idempotencyKey: `public-hold:${sha(`${idempotencyKey}:${clientFingerprint(context.req)}`).slice(0, 48)}`, params: { ...params, captchaToken: undefined } }, async uow => {
+  const result = await command(context.prisma, { name: 'public.hold', actor, idempotencyKey: `public-hold:${sha(`${idempotencyKey}:${clientFingerprint(context.req)}`).slice(0, 48)}`, params: { ...params, captchaToken: undefined, replaceHoldToken: undefined } }, async uow => {
+    // Someone changing their mind gives back the time they held first (proved by its token), in the same step: their own earlier
+    // pick never blocks the new one, and if the new time cannot be held the earlier one is still theirs.
+    if (args.replaceHoldId && args.replaceHoldToken) {
+      const earlier = await uow.tx.bookingHold.findUnique({ where: { id: String(args.replaceHoldId) }, select: { id: true, status: true, holderRef: true } })
+      if (earlier && earlier.status === 'held' && earlier.holderRef === `public:${sha(String(args.replaceHoldToken))}`) await transition(uow, { model: 'BookingHold', id: earlier.id, from: ['held'], to: 'released', actor, eventType: 'hold.released' })
+    }
     const { hold } = await placeHold(uow, actor, {
       locationId: policy.locationId, operatoryId: args.operatoryId, typeId: args.typeId, startsAt: args.startsAt, providerId: args.providerId,
       holderKind: 'public_api', holderRef: `public:${sha(token)}`, minutes: policy.holdMinutes, onlineOnly: true, isSynthetic: policy.location.isSynthetic,

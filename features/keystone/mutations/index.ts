@@ -84,7 +84,7 @@ ${phase2TypeDefs}
         revokePortalScope(portalScopeId: ID!, reason: String!, idempotencyKey: String!): JSON
         suspendPortalAccount(portalAccountId: ID!, reason: String!, idempotencyKey: String!): JSON
 
-        publicHoldSlot(slug: String!, locationId: ID, typeId: ID!, operatoryId: ID!, startsAt: String!, providerId: ID, captchaToken: String, idempotencyKey: String!): JSON
+        publicHoldSlot(slug: String!, locationId: ID, typeId: ID!, operatoryId: ID!, startsAt: String!, providerId: ID, captchaToken: String, replaceHoldId: ID, replaceHoldToken: String, idempotencyKey: String!): JSON
         publicSubmitBooking(slug: String!, holdId: ID!, holdToken: String!, contact: JSON!, intake: JSON, insuranceCapture: JSON, captchaToken: String, idempotencyKey: String!): JSON
         reviewBookingRequest(requestId: ID!, decision: String!, expectedVersion: Int!, existingPatientId: ID, note: String, idempotencyKey: String!): JSON
         portalRequestCode(email: String!): JSON

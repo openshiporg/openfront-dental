@@ -8,7 +8,7 @@ type Slot = { startsAt: string; operatoryId: string; providerId: string | null; 
 type Done = { publicRef: string; startsAt: string; locationName: string; timeZone: string; visit: string; address: string; phone: string; email: string }
 
 const AVAIL = `query($slug:String!,$locationId:ID,$typeId:ID!,$fromDate:String!){ publicAvailability(slug:$slug,locationId:$locationId,typeId:$typeId,fromDate:$fromDate,days:14) }`
-const HOLD = `mutation($slug:String!,$locationId:ID,$typeId:ID!,$operatoryId:ID!,$startsAt:String!,$providerId:ID,$k:String!){ publicHoldSlot(slug:$slug,locationId:$locationId,typeId:$typeId,operatoryId:$operatoryId,startsAt:$startsAt,providerId:$providerId,idempotencyKey:$k) }`
+const HOLD = `mutation($slug:String!,$locationId:ID,$typeId:ID!,$operatoryId:ID!,$startsAt:String!,$providerId:ID,$old:ID,$oldToken:String,$k:String!){ publicHoldSlot(slug:$slug,locationId:$locationId,typeId:$typeId,operatoryId:$operatoryId,startsAt:$startsAt,providerId:$providerId,replaceHoldId:$old,replaceHoldToken:$oldToken,idempotencyKey:$k) }`
 const SUBMIT = `mutation($slug:String!,$holdId:ID!,$holdToken:String!,$contact:JSON!,$intake:JSON,$ins:JSON,$k:String!){ publicSubmitBooking(slug:$slug,holdId:$holdId,holdToken:$holdToken,contact:$contact,intake:$intake,insuranceCapture:$ins,idempotencyKey:$k) }`
 
 const field = 'h-11 w-full rounded-[3px] border border-[#cfc6b4] bg-white/90 px-3 text-base text-[#1b2b2a] focus:border-[#3a9e98] focus:outline-none focus:ring-2 focus:ring-[#3a9e98]/30'
@@ -62,12 +62,17 @@ export function BookingPanel({ site }: { site: Site }) {
     setError(''); setBusy(true)
     try {
       const key = uid()
-      const d = await gql<{ publicHoldSlot: { holdId: string; holdToken: string | null } }>(HOLD, { slug: site.slug, locationId, typeId, operatoryId: slot.operatoryId, startsAt: slot.startsAt, providerId: slot.providerId, k: key })
+      const d = await gql<{ publicHoldSlot: { holdId: string; holdToken: string | null } }>(HOLD, { slug: site.slug, locationId, typeId, operatoryId: slot.operatoryId, startsAt: slot.startsAt, providerId: slot.providerId, old: hold.current?.holdId ?? null, oldToken: hold.current?.holdToken ?? null, k: key })
       if (!d.publicHoldSlot.holdToken) throw new Error('Please pick the time again.')
       hold.current = { holdId: d.publicHoldSlot.holdId, holdToken: d.publicHoldSlot.holdToken, key }
       setPicked(slot)
       setTimeout(() => form.current?.querySelector<HTMLInputElement>('#bk-first')?.focus(), 50)
-    } catch (e) { setError((e as Error).message); setPicked(null) } finally { setBusy(false) }
+    } catch (e) {
+      // The time first picked is still held, so the details stay on screen with that time.
+      const kept = hold.current && picked
+      setError(kept ? `${(e as Error).message} Your ${timeLabel(picked.startsAt, tz)} time is still held for you.` : (e as Error).message)
+      if (!kept) setPicked(null)
+    } finally { setBusy(false) }
   }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
