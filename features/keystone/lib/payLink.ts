@@ -4,7 +4,7 @@ import type { Db } from './db'
 import { advisoryLock } from './db'
 import { DomainError, Codes } from './errors'
 import { parseMoney } from './ledger'
-import { failPayment, settlePayment } from './payments'
+import { failPayment, refreshStatementStatus, settlePayment } from './payments'
 import { nextReference } from './sequence'
 import { runInTransaction } from './unitOfWork'
 import { cancelIntent, createIntent, paymentsConfigured, retrieveIntent, type PaymentCtx } from '../../integrations/payments/stripe'
@@ -114,6 +114,8 @@ export async function openPayLink(db: Db, code: string, now = new Date(), deps: 
   const row = await loadStatement(db, code, now)
   if (!row) throw NOT_FOUND()
   await expireStalePayLinkPayments(db, row.id, now, deps)
+  // Bring the statement's status in line with its payments as they stand now (a refund may have come after it was marked paid).
+  await runInTransaction(db, uow => refreshStatementStatus(uow.tx, row.id))
   const owed = await owedOn(db, row)
   const settings = await (db as any).practiceSettings.findUnique({ where: { id: 1 }, select: { displayName: true } })
   const lines = ((row.snapshot?.lines ?? []) as { date: string; description: string; owedMinor: string }[]).map(l => ({ date: String(l.date), description: String(l.description), owedMinor: String(l.owedMinor) }))
