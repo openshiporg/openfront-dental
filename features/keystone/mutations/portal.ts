@@ -217,9 +217,15 @@ async function auditPortalRead(context: Ctx, principal: PortalPrincipal, operati
 /** The people this account may act for (names come from scopes the practice granted). */
 export async function portalMe(_root: unknown, _args: unknown, context: Ctx) {
   const principal = await portalPrincipal(context)
-  const patients = await context.prisma.patient.findMany({ where: { id: { in: principal.scopes.map(s => s.patientId) } }, select: { id: true, firstName: true, preferredName: true } })
-  await auditPortalRead(context, principal, 'portalMe', 'Patient', patients.map((p: any) => p.id), ['firstName', 'preferredName'])
+  const patients = await context.prisma.patient.findMany({ where: { id: { in: principal.scopes.map(s => s.patientId) } }, select: { id: true, firstName: true, lastName: true, dateOfBirth: true, preferredName: true } })
+  await auditPortalRead(context, principal, 'portalMe', 'Patient', patients.map((p: any) => p.id), ['firstName', 'lastName', 'dateOfBirth', 'preferredName'])
+  // The signed-in person's own details, so the booking form does not ask for them again. Never another person's.
+  const own = patients.find((p: any) => p.id === principal.scopes.find(s => s.relationship === 'self')?.patientId) as any
+  const account = await context.prisma.portalAccount.findUnique({ where: { id: principal.accountId }, select: { email: true } })
+  const day = (d: unknown) => (d instanceof Date ? d.toISOString().slice(0, 10) : String(d ?? '').slice(0, 10))
   return {
+    email: account?.email ?? '',
+    self: own ? { firstName: own.firstName ?? '', lastName: own.lastName ?? '', dateOfBirth: day(own.dateOfBirth) } : null,
     people: principal.scopes.map(s => {
       const p = patients.find((x: any) => x.id === s.patientId)
       return { patientId: s.patientId, name: p?.preferredName || p?.firstName || '', relationship: s.relationship, capabilities: s.capabilities }

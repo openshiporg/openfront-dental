@@ -29,8 +29,15 @@ function Register({ busy, run, auth, onDone }: { busy: boolean; run: (fn: () => 
   )
 }
 
+const Heading = ({ title, children }: { title: string; children?: React.ReactNode }) => (
+  <>
+    <h1 className="mb-6 text-[2.4rem] font-semibold leading-tight text-[#0b4f4b]">{title}</h1>
+    {children ? <p className="mb-6 text-lg text-[#4c5a58]">{children}</p> : null}
+  </>
+)
+
 export function PortalSignIn() {
-  const [step, setStep] = useState<'email' | 'code' | 'in'>('email')
+  const [step, setStep] = useState<'email' | 'code' | 'opening' | 'in'>('email')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [msg, setMsg] = useState('')
@@ -51,7 +58,8 @@ export function PortalSignIn() {
   useEffect(() => {
     if (!sessionStorage.getItem(TOKEN)) return
     setEmail(sessionStorage.getItem(`${TOKEN}-email`) ?? '')
-    load().catch(() => sessionStorage.removeItem(TOKEN))
+    setStep('opening')
+    load().catch(() => { sessionStorage.removeItem(TOKEN); setStep('email') })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   async function run(fn: () => Promise<void>) { setBusy(true); setMsg(''); try { await fn() } catch (e) { setMsg((e as Error).message) } finally { setBusy(false) } }
@@ -62,9 +70,11 @@ export function PortalSignIn() {
     await load()
   })
 
+  if (step === 'opening') return <div><Heading title="Your account" /><p role="status" className="text-lg text-[#4c5a58]">Opening your account.</p></div>
   if (step === 'in') {
     return (
       <div>
+        <Heading title="Your account" />
         <div className="flex items-center justify-between gap-4 border-b border-[#cfc6b4] pb-2"><p className="min-w-0 truncate text-base text-[#4c5a58]">{email}</p><button className="min-h-11 shrink-0 underline underline-offset-4" onClick={() => { sessionStorage.removeItem(TOKEN); setStep('email'); setCode(''); setMsg('') }}>Sign out</button></div>
         {people.map(p => (
           <section key={p.patientId} className="mt-5">
@@ -101,6 +111,7 @@ export function PortalSignIn() {
       if (step === 'email') { await gql('mutation($e:String!){ portalRequestCode(email:$e) }', { e: email }); setStep('code'); setMsg('We sent a six-digit code to that email. It works for 10 minutes.') }
       else { const d = await gql<{ portalSession: { token: string } }>('mutation($e:String!,$c:String!){ portalSession(email:$e,code:$c) }', { e: email, c: code }); sessionStorage.setItem(`${TOKEN}-email`, email); sessionStorage.setItem(TOKEN, d.portalSession.token); await load() }
     }) }}>
+      <Heading title="Patient sign in">New here or coming back, enter your email. We send a code; no password to remember.</Heading>
       <div><label className="mb-1 block text-sm" htmlFor="ps-email">Email</label><input id="ps-email" type="email" required className={field} value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" disabled={step === 'code'} /></div>
       {step === 'code' ? <div><label className="mb-1 block text-sm" htmlFor="ps-code">Six-digit code</label><input id="ps-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus className={`${field} tracking-[0.3em] tabular-nums`} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} /></div> : null}
       {msg ? <p role="status">{msg}</p> : null}

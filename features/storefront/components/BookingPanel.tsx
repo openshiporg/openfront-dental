@@ -32,6 +32,15 @@ export function BookingPanel({ site }: { site: Site }) {
   const hold = useRef<{ holdId: string; holdToken: string; key: string } | null>(null)
   const submitKey = useRef(uid())
   const form = useRef<HTMLFormElement>(null)
+  // Signed in on this site already: fill in the person's own details. They can still change them.
+  const [me, setMe] = useState<{ firstName: string; lastName: string; dateOfBirth: string; email: string } | null>(null)
+  useEffect(() => {
+    const token = sessionStorage.getItem('portal-token')
+    if (!token) return
+    gql<{ portalMe: { email: string; self: { firstName: string; lastName: string; dateOfBirth: string } | null } }>('{ portalMe }', {}, { 'x-portal-token': token })
+      .then(d => { if (d.portalMe.self) { setMe({ ...d.portalMe.self, email: d.portalMe.email }); setPatientType('existing') } })
+      .catch(() => undefined)
+  }, [])
 
   useEffect(() => { if (!types.some(t => t.id === typeId)) setTypeId(types[0]?.id ?? '') }, [types, typeId])
   useEffect(() => {
@@ -162,11 +171,11 @@ export function BookingPanel({ site }: { site: Site }) {
           <>
         <h2 className="mt-5 text-xl font-medium text-[#0b4f4b]">3. Your details</h2>
         <div className="mt-2 grid gap-3 sm:grid-cols-2">
-          <div><label className={label} htmlFor="bk-first">First name</label><input id="bk-first" name="firstName" required autoComplete="given-name" className={field} /></div>
-          <div><label className={label} htmlFor="bk-last">Last name</label><input id="bk-last" name="lastName" required autoComplete="family-name" className={field} /></div>
-          <div><label className={label} htmlFor="bk-dob">Date of birth</label><input id="bk-dob" name="dateOfBirth" type="date" required autoComplete="bday" className={field} /></div>
+          <div><label className={label} htmlFor="bk-first">First name</label><input id="bk-first" name="firstName" key={`f${me?.firstName}`} defaultValue={me?.firstName ?? ''} required autoComplete="given-name" className={field} /></div>
+          <div><label className={label} htmlFor="bk-last">Last name</label><input id="bk-last" name="lastName" key={`l${me?.lastName}`} defaultValue={me?.lastName ?? ''} required autoComplete="family-name" className={field} /></div>
+          <div><label className={label} htmlFor="bk-dob">Date of birth</label><input id="bk-dob" name="dateOfBirth" type="date" key={`d${me?.dateOfBirth}`} defaultValue={me?.dateOfBirth ?? ''} required autoComplete="bday" className={field} /></div>
           <div><label className={label} htmlFor="bk-phone">Mobile phone</label><input id="bk-phone" name="phone" type="tel" autoComplete="tel" className={field} /></div>
-          <div className="sm:col-span-2"><label className={label} htmlFor="bk-email">Email</label><input id="bk-email" name="email" type="email" autoComplete="email" className={field} aria-describedby="bk-email-hint" /><p id="bk-email-hint" className="mt-1 text-sm text-[#4c5a58]">Add your email to confirm or cancel this visit online.</p></div>
+          <div className="sm:col-span-2"><label className={label} htmlFor="bk-email">Email</label><input id="bk-email" name="email" type="email" key={`e${me?.email}`} defaultValue={me?.email ?? ''} autoComplete="email" className={field} aria-describedby="bk-email-hint" /><p id="bk-email-hint" className="mt-1 text-sm text-[#4c5a58]">Add your email to confirm or cancel this visit online.</p></div>
         </div>
         <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3"><input type="checkbox" name="sms" className="size-6 shrink-0 accent-[#0f6b66]" />Text me appointment reminders</label>
         {error ? <p role="alert" className="mt-2 text-[#a5321b]">{error}</p> : null}

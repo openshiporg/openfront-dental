@@ -52,7 +52,9 @@ export default async function TodayPage() {
     }
   }
   const [requests, unconfirmed, statements, recalls, approvals] = queues.map((x) => x?.n ?? null);
-  const firstName = String(me?.authenticatedItem?.name ?? '').split(' ')[0];
+  // "Dr. Maya Okafor" is greeted as Dr. Okafor and "M. Lindqvist" by the whole name; everyone else by first name.
+  const nameParts = String(me?.authenticatedItem?.name ?? '').trim().split(/\s+/).filter(Boolean);
+  const firstName = /^(dr|mr|mrs|ms|mx|prof)\.?$/i.test(nameParts[0] ?? '') && nameParts.length > 1 ? `${nameParts[0]} ${nameParts[nameParts.length - 1]}` : /^[A-Za-z]\.?$/.test(nameParts[0] ?? '') ? nameParts.join(' ') : nameParts[0] ?? '';
   const waiting = visits.filter((v) => v.status === 'arrived').length;
   const done = visits.filter((v) => v.status === 'completed').length;
   const work = [
