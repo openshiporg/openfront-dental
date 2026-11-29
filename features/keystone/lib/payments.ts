@@ -113,7 +113,7 @@ export async function refreshStatementStatus(tx: Tx, statementId: string) {
   const balance = ((await tx.ledgerEntry.aggregate({ where: { accountId: statement.accountId }, _sum: { amountMinor: true } }))._sum.amountMinor ?? 0n) as bigint
   const paid = await tx.payment.aggregate({ where: { statementId, status: { in: ['succeeded', 'partially_refunded', 'refunded'] } }, _sum: { amountMinor: true, refundedMinor: true } })
   const net = (paid._sum.amountMinor ?? 0n) - (paid._sum.refundedMinor ?? 0n)
-  const next = net >= statement.amountDueMinor || (net > 0n && balance <= 0n) ? 'paid' : net > 0n ? 'partially_paid' : statement.status === 'paid' ? 'sent' : statement.status
+  const next = net >= statement.amountDueMinor || (net > 0n && balance <= 0n) ? 'paid' : net > 0n ? 'partially_paid' : ['paid', 'partially_paid'].includes(statement.status) ? 'sent' : statement.status
   if (next !== statement.status) await tx.statement.update({ where: { id: statementId }, data: { status: next, version: { increment: 1 } } })
 }
 

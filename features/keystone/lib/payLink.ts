@@ -95,6 +95,18 @@ async function releaseOwnOpenAttempts(db: Db, statementId: string, deps: Payment
   }
 }
 
+/**
+ * What is still owed on one statement: its amount less the payments already made on it (refunds put back), and never more than
+ * the account owes in all. So a payment on the statement always brings the figure down, even when the account has later charges.
+ */
+async function owedOn(db: Db, row: { id: string; accountId: string; amountDueMinor: bigint }) {
+  const balance = await balanceOf(db, row.accountId)
+  const paid = await (db as any).payment.aggregate({ where: { statementId: row.id, status: { in: ['succeeded', 'partially_refunded', 'refunded'] } }, _sum: { amountMinor: true, refundedMinor: true } })
+  const left = row.amountDueMinor - (((paid._sum.amountMinor ?? 0n) as bigint) - ((paid._sum.refundedMinor ?? 0n) as bigint))
+  const owed = balance < left ? balance : left
+  return owed > 0n ? owed : 0n
+}
+
 const balanceOf = async (db: Db, accountId: string) => ((await (db as any).ledgerEntry.aggregate({ where: { accountId }, _sum: { amountMinor: true } }))._sum.amountMinor ?? 0n) as bigint
 
 /** What this link can show and take: the statement's open lines, and what is still owed on the account now (never more than the statement's amount). */
@@ -102,8 +114,7 @@ export async function openPayLink(db: Db, code: string, now = new Date(), deps: 
   const row = await loadStatement(db, code, now)
   if (!row) throw NOT_FOUND()
   await expireStalePayLinkPayments(db, row.id, now, deps)
-  const balance = await balanceOf(db, row.accountId)
-  const owed = balance <= 0n ? 0n : balance < row.amountDueMinor ? balance : row.amountDueMinor
+  const owed = await owedOn(db, row)
   const settings = await (db as any).practiceSettings.findUnique({ where: { id: 1 }, select: { displayName: true } })
   const lines = ((row.snapshot?.lines ?? []) as { date: string; description: string; owedMinor: string }[]).map(l => ({ date: String(l.date), description: String(l.description), owedMinor: String(l.owedMinor) }))
   return {
@@ -129,8 +140,7 @@ export async function startPayLinkPayment(db: Db, code: string, amountText: stri
   const created = await runInTransaction(db, async uow => {
     const { tx } = uow
     await advisoryLock(tx, `ledger:${row.accountId}`)
-    const balance = await balanceOf(tx as any, row.accountId)
-    const owed = balance <= 0n ? 0n : balance < row.amountDueMinor ? balance : row.amountDueMinor
+    const owed = await owedOn(tx as any, row)
     if (owed <= 0n) throw new DomainError(Codes.GUARD_FAILED, 'Nothing is owed on this statement.')
     const amount = amountText ? parseMoney(amountText) : owed
     const floor = owed < MINIMUM_MINOR ? owed : MINIMUM_MINOR
