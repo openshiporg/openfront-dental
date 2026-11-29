@@ -22,7 +22,7 @@ export default async function VerificationsPage() {
   const unverified = d.coverages as any[];
   const paths = ['/dashboard/platform/verifications'];
   const who = (p: any) => (p ? `${p.firstName} ${p.lastName}` : '—');
-  const link = (p: any, text?: string) => (p ? <Link className="font-medium underline" href={`/dashboard/platform/patients/${p.id}/insurance`}>{text ?? who(p)}</Link> : null);
+  const link = (p: any, text?: string) => (p ? <Link className="inline-flex min-h-11 min-w-11 items-center md:min-h-0 md:min-w-0 font-medium underline" href={`/dashboard/platform/patients/${p.id}/insurance`}>{text ?? who(p)}</Link> : null);
   return (
     <Page title="Insurance verification">
       <div className="grid min-w-0 gap-6 lg:grid-cols-2">

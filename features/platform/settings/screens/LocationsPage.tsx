@@ -103,7 +103,7 @@ export default async function LocationsPage({ searchParams }: { searchParams?: P
             <Row><span>Bookable types</span><Meta>{p.appointmentTypes.map((t: any) => t.name).join(', ')}</Meta></Row>
           </div>
         )) : <Empty>Online booking is off for this location.</Empty>}
-        <p className="text-xs text-muted-foreground">These rules decide which times patients see on the booking page. See <Link className="underline" href="/dashboard/platform/schedule/booking-requests">booking requests</Link>.</p>
+        <p className="text-xs text-muted-foreground">These rules decide which times patients see on the booking page. See <Link className="inline-flex min-h-11 min-w-11 items-center md:min-h-0 md:min-w-0 underline" href="/dashboard/platform/schedule/booking-requests">booking requests</Link>.</p>
       </Section>
       <Section title="Phone and voice">
         {line ? (
@@ -131,7 +131,7 @@ export default async function LocationsPage({ searchParams }: { searchParams?: P
             </div>
           </details>
         ) : <p className="text-xs text-muted-foreground">Only someone who manages integrations can connect a number.</p>}
-        <p className="text-xs text-muted-foreground">The voice receptionist is off until the owner turns it on, office by office. See <Link className="underline" href="/dashboard/platform/calls">calls</Link>.</p>
+        <p className="text-xs text-muted-foreground">The voice receptionist is off until the owner turns it on, office by office. See <Link className="inline-flex min-h-11 min-w-11 items-center md:min-h-0 md:min-w-0 underline" href="/dashboard/platform/calls">calls</Link>.</p>
       </Section>
     </Page>
   );

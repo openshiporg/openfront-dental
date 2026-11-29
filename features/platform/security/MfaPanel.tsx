@@ -67,16 +67,16 @@ export function MfaPanel({ enrolled }: { enrolled: boolean }) {
           <p className="text-muted-foreground">Each works once if you lose your device. They are shown only now; store them somewhere safe.</p>
           <ul className="grid grid-cols-2 gap-1 font-mono text-xs">{step.codes.map(c => <li key={c}>{c}</li>)}</ul>
           <p className="text-muted-foreground">Your sessions were signed out. Sign in again with your password and a code.</p>
-          <Button size="sm" onClick={() => window.location.assign('/dashboard/signin?from=/dashboard/platform/settings/security')}>I saved them: sign in again</Button>
+          <Button size="sm" className="min-h-11 md:min-h-8" onClick={() => window.location.assign('/dashboard/signin?from=/dashboard/platform/settings/security')}>I saved them: sign in again</Button>
         </div>
       ) : null}
 
       <div className={step.kind === 'codes' ? 'hidden' : 'flex flex-wrap gap-2'}>
         {!enrolled && step.kind !== 'enrolling' ? (
-          <Button disabled={pending || !password} onClick={() => run('enrol', r => setStep({ kind: 'enrolling', secret: r.secret || '', uri: r.provisioningUri || '' }))}>Set up authenticator</Button>
+          <Button className="min-h-11 md:min-h-9" disabled={pending || !password} onClick={() => run('enrol', r => setStep({ kind: 'enrolling', secret: r.secret || '', uri: r.provisioningUri || '' }))}>Set up authenticator</Button>
         ) : null}
         {step.kind === 'enrolling' ? (
-          <Button disabled={pending || !password || !code} onClick={() => run('confirm', r => setStep({ kind: 'codes', codes: r.recoveryCodes || [] }))}>Confirm and turn on</Button>
+          <Button className="min-h-11 md:min-h-9" disabled={pending || !password || !code} onClick={() => run('confirm', r => setStep({ kind: 'codes', codes: r.recoveryCodes || [] }))}>Confirm and turn on</Button>
         ) : null}
         {enrolled ? (
           <>

@@ -200,7 +200,7 @@ async function WeekView({ location, date, link }: { location: { id: string; time
           <thead>
             <tr className="border-b text-left">
               <th className="sticky left-0 bg-background p-2 text-xs font-medium text-muted-foreground">Provider</th>
-              {days.map((d) => <th key={d} className="p-2 text-right font-medium"><Link className="hover:underline" href={link({ view: 'day', date: d })}>{shortDay(d)}</Link>{closed.has(d) ? <div className="text-[11px] font-normal text-amber-700">{closed.get(d)}</div> : null}</th>)}
+              {days.map((d) => <th key={d} className="p-2 text-right font-medium"><Link className="inline-flex min-h-11 min-w-11 items-center justify-end hover:underline md:min-h-0 md:min-w-0" href={link({ view: 'day', date: d })}>{shortDay(d)}</Link>{closed.has(d) ? <div className="text-[11px] font-normal text-amber-700">{closed.get(d)}</div> : null}</th>)}
             </tr>
           </thead>
           <tbody>
