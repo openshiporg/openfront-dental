@@ -114,7 +114,7 @@ export function BookingPanel({ site }: { site: Site }) {
         <p className="text-lg">{[done.visit, done.locationName.replace(`${site.practiceName} — `, '')].filter(Boolean).join(' · ')}</p>
         {done.address ? <p className="text-base text-[#4c5a58]">{done.address}</p> : null}
         <p className="mt-3">Your reference is <strong>{done.publicRef}</strong>. Keep it: the office will ask for it if you call.</p>
-        <p className="mt-1">{done.email ? 'To confirm or cancel online, sign in with the email you booked with.' : `To change this visit, call ${done.phone}.`}</p>
+        <p className="mt-1">{done.email ? 'We do not send a confirmation email, so keep this reference. To confirm or cancel online, sign in with the email you booked with.' : `To change this visit, call ${done.phone}.`}</p>
         <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
           {done.email ? <Link href="/account/sign-in" className="inline-flex min-h-11 items-center rounded-[3px] bg-[#dc6244] px-5 font-medium text-white hover:bg-[#c75537]">Patient sign in</Link> : null}
           {done.phone ? <a href={`tel:${done.phone.replace(/[^\d+]/g, '')}`} className="inline-flex min-h-11 items-center underline underline-offset-4">Call {done.phone}</a> : null}
