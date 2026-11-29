@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation'
+import { redirect } from 'next/navigation'
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
 import type { Permission } from '@/features/keystone/access'
 import { PLATFORM_PAGE_PERMISSIONS, type GatedPage } from './pageAccess'
@@ -23,7 +23,12 @@ export async function holdsAny(names: readonly Permission[]): Promise<boolean> {
 
 /** A screen the role has no use for is not there (P6 r1 B5): 404, the same set the sidebar uses. Call before any data query. */
 export async function requirePage(page: GatedPage): Promise<void> {
-  if (!(await holdsAny(PLATFORM_PAGE_PERMISSIONS[page]))) notFound()
+  await requireAny(PLATFORM_PAGE_PERMISSIONS[page])
+}
+
+/** Send a role that holds none of these to the No access page. */
+export async function requireAny(names: readonly Permission[]): Promise<void> {
+  if (!(await holdsAny(names))) redirect('/dashboard/no-access')
 }
 
 /** The practice's default time zone (PracticeSettings.defaultTimeZone); each location also has its own. */

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { q } from '../../lib/server';
+import { q, requireAny } from '../../lib/server';
+import { CHART_PAGE_PERMISSIONS } from '../../lib/pageAccess';
 import { money, calendarDate, title, options, when, chartLabel} from '../../lib/format';
 import { Page, Section, Row, Empty, Meta, Stat, Tabs, TitleLine } from '../../components/ui';
 import { ActionButton, PillTrack } from '../../components/ActionButton';
@@ -21,6 +22,7 @@ type Search = { tab?: string; n?: string; d?: string; tooth?: string; exam?: str
  * signing, medical history review, and treatment plans. Reads are PHI reads and are audited by the API.
  */
 export default async function ChartPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<Search> }) {
+  await requireAny(CHART_PAGE_PERMISSIONS);
   const { id } = await params;
   const sp = (await searchParams) ?? {};
   const tab = TABS.some(([k]) => k === sp.tab) ? (sp.tab as string) : 'chart';

@@ -20,6 +20,10 @@ export const PLATFORM_PAGE_PERMISSIONS = {
   records: ['canManageRoles'],
 } as const satisfies Record<string, readonly Permission[]>
 
+/** A patient's clinical record (chart, perio, notes, medical history, treatment plans) and images. Not in the sidebar: reached from the patient. */
+export const CHART_PAGE_PERMISSIONS = ['canReadClinical', 'canChart', 'canManagePerio', 'canSignClinicalNotes', 'canPrescribe', 'canCompleteProcedures', 'canManageTreatmentPlans', 'canPresentPlans'] as const satisfies readonly Permission[]
+export const IMAGING_PAGE_PERMISSIONS = ['canReadClinical', 'canChart', 'canManagePerio', 'canSignClinicalNotes', 'canPrescribe', 'canCompleteProcedures'] as const satisfies readonly Permission[]
+
 export type GatedPage = keyof typeof PLATFORM_PAGE_PERMISSIONS
 
 /** Every permission a gated page checks, for the signed-in user query. */

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { q, practiceTimeZone } from '../../lib/server';
+import { holdsAny, q, practiceTimeZone } from '../../lib/server';
+import { CHART_PAGE_PERMISSIONS, IMAGING_PAGE_PERMISSIONS } from '../../lib/pageAccess';
 import { money, when, label, title, options, calendarDate, languageName, chartLabel} from '../../lib/format';
 import { Page, Section, Row, Empty, Meta, Stat, TitleLine } from '../../components/ui';
 import { ActionButton, PillTrack } from '../../components/ActionButton';
@@ -16,6 +17,7 @@ const PURPOSES = ['appointment_reminders', 'recall', 'treatment_follow_up', 'bil
  */
 export default async function PatientPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const [seesChart, seesImages] = await Promise.all([holdsAny(CHART_PAGE_PERMISSIONS), holdsAny(IMAGING_PAGE_PERMISSIONS)]);
   const [data, tz] = await Promise.all([
     q<any>(`query Patient($id: ID!) {
       patient(where: { id: $id }) {
@@ -49,10 +51,10 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
     <Page title={name} status={p.status} crumbs={[{ label: 'Patients', href: '/dashboard/platform/patients' }]}>
       <div className="flex flex-wrap items-center gap-3">
         <span className="font-mono text-sm text-muted-foreground">{chartLabel(p.chartNumber)}</span>
-        <Link className="inline-flex min-h-11 items-center md:min-h-0 text-sm font-medium underline" href={`/dashboard/platform/patients/${p.id}/chart`}>Open clinical record</Link>
+        {seesChart ? <Link className="inline-flex min-h-11 items-center md:min-h-0 text-sm font-medium underline" href={`/dashboard/platform/patients/${p.id}/chart`}>Open clinical record</Link> : null}
         <Link className="inline-flex min-h-11 items-center md:min-h-0 text-sm font-medium underline" href={`/dashboard/platform/patients/${p.id}/insurance`}>Insurance and estimates</Link>
         <Link className="inline-flex min-h-11 items-center md:min-h-0 text-sm font-medium underline" href={`/dashboard/platform/patients/${p.id}/ledger`}>Account and balance</Link>
-        <Link className="inline-flex min-h-11 items-center md:min-h-0 text-sm font-medium underline" href={`/dashboard/platform/patients/${p.id}/imaging`}>Images</Link>
+        {seesImages ? <Link className="inline-flex min-h-11 items-center md:min-h-0 text-sm font-medium underline" href={`/dashboard/platform/patients/${p.id}/imaging`}>Images</Link> : null}
         {p.mergedInto ? <Link className="text-sm underline" href={`/dashboard/platform/patients/${p.mergedInto.id}`}>Merged into {chartLabel(p.mergedInto.chartNumber)}</Link> : null}
       </div>
       {activeAlerts.length ? (

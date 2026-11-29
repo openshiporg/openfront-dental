@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
-import { q, practiceTimeZone } from '../../lib/server';
+import { q, practiceTimeZone, requireAny } from '../../lib/server';
+import { IMAGING_PAGE_PERMISSIONS } from '../../lib/pageAccess';
 import { when, title, chartLabel } from '../../lib/format';
 import { Page, Section, Row, Empty, Meta, TitleLine } from '../../components/ui';
 import { ActionButton, summaryClass } from '../../components/ActionButton';
@@ -10,6 +11,7 @@ const KINDS: Record<string, string> = { bitewing: 'Bitewing', periapical: 'Peria
 
 /** A patient's images and the findings outside readers have handed over. Images are taken in the imaging software; here the office records that a study exists. A finding is a note to look at and never changes the chart. */
 export default async function PatientImagingPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAny(IMAGING_PAGE_PERMISSIONS);
   const { id } = await params;
   const [tz, d] = await Promise.all([practiceTimeZone(), q<any>(`query($id: ID!) {
     patient(where: { id: $id }) { id chartNumber firstName lastName }
