@@ -42,7 +42,6 @@ export default async function AssistantPage() {
             <div className="min-w-0 flex-1 space-y-1">
               <TitleLine status={p.status === 'validated' ? 'pending' : p.status}><span className="font-medium">{p.kindTitle}</span></TitleLine>
               <p className="break-words text-sm">{p.summary}</p>
-              {p.reason ? <p className="break-words text-sm text-muted-foreground">Not carried out: {p.reason}</p> : null}
               <Meta>Noticed: {p.trace.signal} · suggested by {p.proposedBy} · {p.expiresAt ? `open until ${when(p.expiresAt, tz)}` : ''}</Meta>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -58,6 +57,7 @@ export default async function AssistantPage() {
             <div className="min-w-0 flex-1 space-y-1">
               <TitleLine status={p.status}><span className="font-medium">{p.kindTitle}</span></TitleLine>
               <p className="break-words text-sm">{p.summary}</p>
+              {p.reason ? <p className="break-words text-sm text-muted-foreground">Not carried out: {p.reason}</p> : null}
               <Meta>Noticed: {p.trace.signal}{p.trace.decision.map((d: any) => ` → ${d.by} ${d.reason ? `said “${d.reason}”` : 'approved'}`).join('')}{p.trace.effects.length ? ` → carried out (${p.trace.effects.length} change${p.trace.effects.length === 1 ? '' : 's'})` : ''}{p.outcome ? ` → ${p.outcome.text}` : ''}</Meta>
             </div>
           </Row>
