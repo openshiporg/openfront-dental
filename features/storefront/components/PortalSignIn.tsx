@@ -46,7 +46,7 @@ export function PortalSignIn() {
   const [appts, setAppts] = useState<Record<string, Appt[]>>({})
   const [cancelling, setCancelling] = useState<string | null>(null)
 
-  const auth = () => ({ 'x-portal-token': sessionStorage.getItem(TOKEN) ?? '' })
+  const auth = () => ({ 'x-portal-token': localStorage.getItem(TOKEN) ?? '' })
   async function load() {
     const me = await gql<{ portalMe: { people: Person[] } }>('{ portalMe }', {}, auth())
     setPeople(me.portalMe.people)
@@ -56,10 +56,10 @@ export function PortalSignIn() {
   }
   // Coming back in the same tab: the session from the emailed code is still good, so open the account straight away.
   useEffect(() => {
-    if (!sessionStorage.getItem(TOKEN)) { setStep('email'); return }
-    setEmail(sessionStorage.getItem(`${TOKEN}-email`) ?? '')
+    if (!localStorage.getItem(TOKEN)) { setStep('email'); return }
+    setEmail(localStorage.getItem(`${TOKEN}-email`) ?? '')
     setStep('opening')
-    load().catch(() => { sessionStorage.removeItem(TOKEN); setStep('email') })
+    load().catch(() => { localStorage.removeItem(TOKEN); setStep('email') })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   async function run(fn: () => Promise<void>) { setBusy(true); setMsg(''); try { await fn() } catch (e) { setMsg((e as Error).message) } finally { setBusy(false) } }
@@ -77,7 +77,7 @@ export function PortalSignIn() {
     return (
       <div>
         <Heading title="Your account" />
-        <div className="flex items-center justify-between gap-4 border-b border-[#cfc6b4] pb-2"><p className="min-w-0 truncate text-base text-[#4c5a58]">{email}</p><button className="min-h-11 shrink-0 underline underline-offset-4" onClick={() => { sessionStorage.removeItem(TOKEN); setStep('email'); setCode(''); setMsg('') }}>Sign out</button></div>
+        <div className="flex items-center justify-between gap-4 border-b border-[#cfc6b4] pb-2"><p className="min-w-0 truncate text-base text-[#4c5a58]">{email}</p><button className="min-h-11 shrink-0 underline underline-offset-4" onClick={() => { localStorage.removeItem(TOKEN); localStorage.removeItem(`${TOKEN}-email`); setStep('email'); setCode(''); setMsg('') }}>Sign out</button></div>
         {people.map(p => (
           <section key={p.patientId} className="mt-5">
             <h2 className="text-xl font-semibold text-[#0b4f4b]">{p.name ? `${p.name}’s visits` : 'Your visits'}</h2>
@@ -111,7 +111,7 @@ export function PortalSignIn() {
   return (
     <form className="space-y-3" onSubmit={e => { e.preventDefault(); run(async () => {
       if (step === 'email') { await gql('mutation($e:String!){ portalRequestCode(email:$e) }', { e: email }); setStep('code'); setMsg('We sent a six-digit code to that email. It works for 10 minutes.') }
-      else { const d = await gql<{ portalSession: { token: string } }>('mutation($e:String!,$c:String!){ portalSession(email:$e,code:$c) }', { e: email, c: code }); sessionStorage.setItem(`${TOKEN}-email`, email); sessionStorage.setItem(TOKEN, d.portalSession.token); await load() }
+      else { const d = await gql<{ portalSession: { token: string } }>('mutation($e:String!,$c:String!){ portalSession(email:$e,code:$c) }', { e: email, c: code }); localStorage.setItem(`${TOKEN}-email`, email); localStorage.setItem(TOKEN, d.portalSession.token); await load() }
     }) }}>
       <Heading title="Patient sign in">New here or coming back, enter your email. We send a code; no password to remember.</Heading>
       <div><label className="mb-1 block text-sm" htmlFor="ps-email">Email</label><input id="ps-email" type="email" required className={field} value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" disabled={step === 'code'} /></div>

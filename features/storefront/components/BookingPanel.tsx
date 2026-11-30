@@ -35,7 +35,7 @@ export function BookingPanel({ site }: { site: Site }) {
   // Signed in on this site already: fill in the person's own details. They can still change them.
   const [me, setMe] = useState<{ firstName: string; lastName: string; dateOfBirth: string; email: string } | null>(null)
   useEffect(() => {
-    const token = sessionStorage.getItem('portal-token')
+    const token = localStorage.getItem('portal-token')
     if (!token) return
     gql<{ portalMe: { email: string; self: { firstName: string; lastName: string; dateOfBirth: string } | null } }>('{ portalMe }', {}, { 'x-portal-token': token })
       .then(d => { if (d.portalMe.self) { setMe({ ...d.portalMe.self, email: d.portalMe.email }); setPatientType('existing') } })
