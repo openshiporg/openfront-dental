@@ -1,5 +1,8 @@
 import { q, practiceTimeZone, requirePage } from '../../lib/server';
-import { when } from '../../lib/format';
+import { when, calendarDate } from '../../lib/format';
+
+/** Suggestion text carries ISO dates; show them the way the rest of the product does ("Mon, Nov 16"). */
+const dated = (text: string) => String(text ?? '').replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (d) => calendarDate(d) || d);
 import { Page, Section, Row, Empty, Meta, TitleLine, ShowMore } from '../../components/ui';
 import { ActionButton } from '../../components/ActionButton';
 import { ExportDigest } from '../components/ExportDigest';
@@ -41,8 +44,8 @@ export default async function AssistantPage() {
           <Row key={p.id}>
             <div className="min-w-0 flex-1 space-y-1">
               <TitleLine status={p.status === 'validated' ? 'pending' : p.status}><span className="font-medium">{p.kindTitle}</span></TitleLine>
-              <p className="break-words text-sm">{p.summary}</p>
-              <Meta>Noticed: {p.trace.signal} · suggested by {p.proposedBy} · {p.expiresAt ? `open until ${when(p.expiresAt, tz)}` : ''}</Meta>
+              <p className="break-words text-sm">{dated(p.summary)}</p>
+              <Meta>{p.trace.signal ? `Noticed: ${p.trace.signal} · ` : ''}suggested by {p.proposedBy} · {p.expiresAt ? `open until ${when(p.expiresAt, tz)}` : ''}</Meta>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <ActionButton op="decideProposal" vars={{ proposalId: p.id, decision: 'approve', expectedVersion: p.version }} paths={PATH}>Approve</ActionButton>
@@ -56,9 +59,9 @@ export default async function AssistantPage() {
           <Row key={p.id}>
             <div className="min-w-0 flex-1 space-y-1">
               <TitleLine status={p.status}><span className="font-medium">{p.kindTitle}</span></TitleLine>
-              <p className="break-words text-sm">{p.summary}</p>
+              <p className="break-words text-sm">{dated(p.summary)}</p>
               {p.reason ? <p className="break-words text-sm text-muted-foreground">Not carried out: {p.reason}</p> : null}
-              <Meta>Noticed: {p.trace.signal}{p.trace.decision.map((d: any) => ` → ${d.by} ${d.reason ? `said “${d.reason}”` : 'approved'}`).join('')}{p.trace.effects.length ? ` → carried out (${p.trace.effects.length} change${p.trace.effects.length === 1 ? '' : 's'})` : ''}{p.outcome ? ` → ${p.outcome.text}` : ''}</Meta>
+              <Meta>{p.trace.signal ? `Noticed: ${p.trace.signal}` : 'Decided'}{p.trace.decision.map((d: any) => ` → ${d.by} ${d.reason ? `said “${d.reason}”` : 'approved'}`).join('')}{p.trace.effects.length ? ` → carried out (${p.trace.effects.length} change${p.trace.effects.length === 1 ? '' : 's'})` : ''}{p.outcome ? ` → ${p.outcome.text}` : ''}</Meta>
             </div>
           </Row>
         ))}</ShowMore> : <Empty>No suggestions have been decided yet.</Empty>}
