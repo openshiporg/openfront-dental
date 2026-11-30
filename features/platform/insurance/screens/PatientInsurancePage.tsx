@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { q, practiceTimeZone } from '../../lib/server';
+import { q, practiceTimeZone, holdsAny } from '../../lib/server';
 import { money, title, options, calendarDate, chartLabel } from '../../lib/format';
 import { COB_METHODS } from '@/features/keystone/models/insurance';
 import { Page, Section, Row, Empty, Meta, Stat, TitleLine } from '../../components/ui';
@@ -145,7 +145,7 @@ export default async function PatientInsurancePage({ params }: { params: Promise
         );
       }) : <Section title="Coverage"><Empty>No insurance on file. Estimates will treat every fee as self-pay.</Empty></Section>}
       <Section title="Add coverage">
-        <AddCoverage patientId={id} paths={paths} />
+        {(await holdsAny(['canManageInsurance'])) ? <AddCoverage patientId={id} paths={paths} /> : null}
       </Section>
       <Section title="Estimates">
         {(d.treatmentPlans as any[]).length ? (d.treatmentPlans as any[]).map((plan) => (
@@ -181,7 +181,7 @@ async function AddCoverage({ patientId, paths }: { patientId: string; paths: str
   return (
     <details><summary className="inline-flex min-h-11 items-center md:min-h-0 cursor-pointer text-sm font-medium">Add a plan for this patient</summary>
       <div className="pt-2"><CommandForm op="addCoverage" submitLabel="Add coverage" paths={paths} columns={2} fixed={{ patientId }} fields={[
-        { name: 'planId', label: 'Plan', kind: 'select', required: true, options: (d.insurancePlans as any[]).map((x) => ({ value: x.id, label: `${x.payer?.name} · ${x.groupName}` })) },
+        { name: 'planId', label: 'Plan', kind: 'select', required: true, options: (d.insurancePlans as any[]).map((x) => ({ value: x.id, label: [x.payer?.name, x.groupName].filter(Boolean).join(' · ') })) },
         { name: 'memberId', label: 'Member ID', kind: 'text', required: true },
         { name: 'ordinal', label: 'Order', kind: 'select', options: options(['primary', 'secondary', 'tertiary']), required: true },
         { name: 'relationship', label: 'Subscriber is', kind: 'select', options: options(['self', 'spouse', 'child', 'other']), required: true },
