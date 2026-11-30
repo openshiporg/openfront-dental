@@ -27,7 +27,7 @@ export function NoAccessPage() {
         <div className="flex flex-col sm:flex-row gap-2 w-full mt-8">
           <Button
             variant="outline"
-            className="flex-1"
+            className="flex-1 min-h-11 md:min-h-9"
             onClick={() => router.back()}
           >
             <ArrowLeft className="size-3" />
@@ -35,7 +35,7 @@ export function NoAccessPage() {
           </Button>
           <Button
             variant="default"
-            className="flex-1"
+            className="flex-1 min-h-11 md:min-h-9"
             onClick={() => router.push('/')}
           >
             <Store className="size-3" />
@@ -43,7 +43,7 @@ export function NoAccessPage() {
           </Button>
         </div>
         <form action={signOut} className="w-full mt-2">
-          <Button type="submit" variant="ghost" className="w-full">
+          <Button type="submit" variant="ghost" className="w-full min-h-11 md:min-h-9">
             <LogOut className="size-3" />
             Sign out
           </Button>

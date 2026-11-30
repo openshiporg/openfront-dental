@@ -392,7 +392,7 @@ export async function loadHome(db: Db, locationIds: string[] | null, now = new D
   for (const p of proposals) {
     const status = effectiveStatus(p, now)
     rows.push({
-      id: p.id, kind: p.kind, kindTitle: kindTitle.get(p.kind) ?? p.kind, summary: p.summary, status, version: p.version, expiresAt: p.expiresAt?.toISOString() ?? null, createdAt: p.createdAt.toISOString(),
+      id: p.id, kind: p.kind, kindTitle: kindTitle.get(p.kind) ?? p.kind, summary: p.summary, reason: status === 'invalid' ? ((p.validation as any)?.reason ?? null) : null, status, version: p.version, expiresAt: p.expiresAt?.toISOString() ?? null, createdAt: p.createdAt.toISOString(),
       proposedBy: p.proposedByAgent?.name ?? 'Staff', locationId: p.locationId, targetList: p.targetList, targetId: p.targetId, expectedImpact: p.expectedImpact,
       trace: {
         signal: p.signals.map(s => s.type?.title).filter(Boolean).join(', '),

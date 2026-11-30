@@ -13,7 +13,7 @@ export default async function ReviewsPage() {
     reviewReplies(orderBy: { createdAt: desc }, take: 40) { id platform reviewerName rating reviewText draft policyFindings status version postedAt }
     reviewRequests(orderBy: { createdAt: desc }, take: 20) { id channel createdAt patient { firstName lastName } }
     locations(orderBy: { name: asc }, take: 20) { id name }
-    patients(orderBy: { lastName: asc }, take: 200) { id firstName lastName chartNumber }
+    patients(where: { status: { notIn: ["archived", "deceased"] } }, orderBy: { lastName: asc }, take: 200) { id firstName lastName chartNumber }
   }`)]);
   const paths = ['/dashboard/platform/reviews'];
   const loc = (d.locations as any[])[0]?.id;

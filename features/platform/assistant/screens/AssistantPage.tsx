@@ -1,6 +1,6 @@
 import { q, practiceTimeZone, requirePage } from '../../lib/server';
 import { when } from '../../lib/format';
-import { Page, Section, Row, Empty, Meta, TitleLine } from '../../components/ui';
+import { Page, Section, Row, Empty, Meta, TitleLine, ShowMore } from '../../components/ui';
 import { ActionButton } from '../../components/ActionButton';
 import { ExportDigest } from '../components/ExportDigest';
 
@@ -42,6 +42,7 @@ export default async function AssistantPage() {
             <div className="min-w-0 flex-1 space-y-1">
               <TitleLine status={p.status === 'validated' ? 'pending' : p.status}><span className="font-medium">{p.kindTitle}</span></TitleLine>
               <p className="break-words text-sm">{p.summary}</p>
+              {p.reason ? <p className="break-words text-sm text-muted-foreground">Not carried out: {p.reason}</p> : null}
               <Meta>Noticed: {p.trace.signal} · suggested by {p.proposedBy} · {p.expiresAt ? `open until ${when(p.expiresAt, tz)}` : ''}</Meta>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -52,7 +53,7 @@ export default async function AssistantPage() {
         )) : <Empty>Nothing needs a decision right now.</Empty>}
       </Section>
       <Section title="What happened">
-        {past.length ? past.map((p: any) => (
+        {past.length ? <ShowMore>{past.map((p: any) => (
           <Row key={p.id}>
             <div className="min-w-0 flex-1 space-y-1">
               <TitleLine status={p.status}><span className="font-medium">{p.kindTitle}</span></TitleLine>
@@ -60,7 +61,7 @@ export default async function AssistantPage() {
               <Meta>Noticed: {p.trace.signal}{p.trace.decision.map((d: any) => ` → ${d.by} ${d.reason ? `said “${d.reason}”` : 'approved'}`).join('')}{p.trace.effects.length ? ` → carried out (${p.trace.effects.length} change${p.trace.effects.length === 1 ? '' : 's'})` : ''}{p.outcome ? ` → ${p.outcome.text}` : ''}</Meta>
             </div>
           </Row>
-        )) : <Empty>No suggestions have been decided yet.</Empty>}
+        ))}</ShowMore> : <Empty>No suggestions have been decided yet.</Empty>}
       </Section>
       <Section title={`Noticed, no suggestion yet (${data.signals.filter((s: any) => s.status === 'open').length})`}>
         {data.signals.filter((s: any) => s.status === 'open').length ? data.signals.filter((s: any) => s.status === 'open').map((s: any) => <Row key={s.id}><div className="min-w-0"><p className="break-words text-sm">{s.summary}</p><Meta>{s.type}</Meta></div></Row>) : <Empty>Nothing else to flag.</Empty>}

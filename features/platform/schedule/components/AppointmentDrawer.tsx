@@ -30,10 +30,10 @@ export async function AppointmentDrawer({ id, timeZone, closeHref }: { id: strin
   const critical = (a.patient?.alerts ?? []).some((x: any) => x.severity !== 'info');
   const warnings = Array.isArray(a.warnings) ? a.warnings : [];
   return (
-    <Section title={`Appointment ${a.ref}`} aside={<Link href={closeHref} scroll={false} className="text-xs text-muted-foreground hover:underline">Close</Link>}>
+    <Section title={`Appointment ${a.ref}`} aside={<Link href={closeHref} scroll={false} className="inline-flex min-h-11 min-w-11 items-center justify-end text-xs text-muted-foreground hover:underline md:min-h-0 md:min-w-0">Close</Link>}>
       <div className="space-y-3 text-sm">
         <div className="min-w-0">
-          <TitleLine status={a.status}>{a.patient ? <Link href={`/dashboard/platform/patients/${a.patient.id}`} className="text-base font-semibold hover:underline">{name}</Link> : <span className="font-semibold">{name}</span>}</TitleLine>
+          <TitleLine status={a.status}>{a.patient ? <Link href={`/dashboard/platform/patients/${a.patient.id}`} className="inline-flex min-h-11 items-center text-base font-semibold hover:underline md:min-h-0">{name}</Link> : <span className="font-semibold">{name}</span>}</TitleLine>
           <div className="text-xs text-muted-foreground"><span className="font-mono">{chartLabel(a.patient?.chartNumber)}</span> · {label(a.patient?.status)} patient</div>
         </div>
         <div className="space-y-0.5">

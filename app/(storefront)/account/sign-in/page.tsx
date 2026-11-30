@@ -1,6 +1,6 @@
 import { PortalSignIn } from '@/features/storefront/components/PortalSignIn'
 
-export const metadata = { title: 'Patient sign in', description: 'Sign in or create your patient account with a code sent to your email.' }
+export const metadata = { title: 'Your account', description: 'Sign in or create your patient account with a code sent to your email.' }
 
 export default function SignInPage() {
   return (
