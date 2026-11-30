@@ -29,6 +29,8 @@ const NOT_FOUND = () => new DomainError(Codes.NOT_FOUND, 'This link is not avail
 
 export type PayLinkView = {
   ref: string
+  /** The account owes more than this statement: charges made after it, which come on the next statement. */
+  otherCharges?: boolean
   practiceName: string
   locationName: string
   dueDate: string
@@ -121,7 +123,7 @@ export async function openPayLink(db: Db, code: string, now = new Date(), deps: 
   const lines = ((row.snapshot?.lines ?? []) as { date: string; description: string; owedMinor: string }[]).map(l => ({ date: String(l.date), description: String(l.description), owedMinor: String(l.owedMinor) }))
   return {
     ref: row.ref, practiceName: settings?.displayName ?? '', locationName: row.location?.name ?? '', dueDate: row.dueDate?.toISOString().slice(0, 10) ?? '',
-    expiresAt: row.payLinkExpiresAt.toISOString(), statementAmountMinor: row.amountDueMinor.toString(), owedMinor: owed.toString(), lines,
+    expiresAt: row.payLinkExpiresAt.toISOString(), statementAmountMinor: row.amountDueMinor.toString(), owedMinor: owed.toString(), otherCharges: (await balanceOf(db, row.accountId)) > owed, lines,
     canPay: owed > 0n && paymentsConfigured(),
   }
 }

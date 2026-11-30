@@ -34,6 +34,7 @@ export default async function PayPage({ params }: { params: Promise<{ code: stri
         <p className="text-base text-[#4c5a58]">{owed > 0n ? 'Amount you owe' : 'Nothing is owed right now'}</p>
         <p className="text-[2.2rem] font-semibold leading-tight tabular-nums text-[#0b4f4b]">{formatMinor(owed)}</p>
         {owed > 0n && BigInt(view.statementAmountMinor) !== owed ? <p className="mt-1 text-sm text-[#4c5a58]">On this statement: {formatMinor(BigInt(view.statementAmountMinor))}. Payments since then are already taken off.</p> : null}
+        {view.otherCharges ? <p className="mt-2 text-sm text-[#4c5a58]">Your account also has charges that are not on this statement. They will be on your next statement, so your account balance can be higher than this amount.</p> : null}
       </section>
       {view.lines.length ? (
         <section className="mt-5">
