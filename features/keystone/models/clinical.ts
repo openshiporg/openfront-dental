@@ -149,7 +149,7 @@ export const PerioClassification = list({
 
 export const NoteTemplate = list({
   access: governed(['canChart', 'canSignClinicalNotes', 'canReadClinical']),
-  ui: { labelField: 'name', listView: { initialColumns: ['name', 'status', 'currentVersion'] } },
+  ui: { labelField: 'name', listView: { initialColumns: ['name', 'status'] } },
   fields: {
     name: systemText({ required: true }),
     appliesToCategories: json({ defaultValue: [], ...readOnly }),
