@@ -367,7 +367,12 @@ const callScope = () => scopedBy(ids => ({ location: { id: { in: ids } }, OR: [{
 export const CALL_READERS = ['canManageSchedule', 'canMessagePatients'] as const
 
 export const CallRecord = list({
-  access: scopedGoverned([...CALL_READERS] as never, callScope()),
+  access: scopedGoverned([...CALL_READERS] as never, (args: any) => {
+    // Only calls from a real adapter are shown; rows left by the retired simulator stay stored but are not listed or opened.
+    const real = { adapter: { in: [...CALL_ADAPTERS] } }
+    const f: any = callScope()(args)
+    return f === false ? false : f === true ? real : { AND: [real, f] }
+  }),
   ui: { labelField: 'ref', listView: { initialColumns: ['ref', 'direction', 'adapter', 'outcome', 'startedAt'], initialSort: { field: 'startedAt', direction: 'DESC' } } },
   fields: {
     ref: systemText({ indexed: true }),

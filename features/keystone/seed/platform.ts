@@ -24,8 +24,8 @@ const UNUSABLE_PASSWORD_HASH = '$2a$10$3dITCbIvf5zFA.1U8KZDhOHC3EEexi3KYy5ysZK1c
 const day = (date: string) => new Date(`${date}T00:00:00Z`)
 
 export async function seedPracticePlatform(uow: UnitOfWork, actor: Actor) {
-  if (process.env.NODE_ENV === 'production' && process.env.DENTAL_ALLOW_SAMPLE_PRACTICE !== 'true') {
-    throw new Error('The sample practice cannot be loaded into a production deployment (I-G3). Set DENTAL_ALLOW_SAMPLE_PRACTICE=true only on a QA deployment.')
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('The Bayview Family Dental starting data is not loaded into a production deployment (I-G3).')
   }
   const { tx, now } = uow
   const created: Record<string, number> = { practice: 0, jurisdictionPacks: 0, locations: 0, roles: 0, staff: 0, assignments: 0, providers: 0, approvalPolicies: 0 }

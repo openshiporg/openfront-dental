@@ -30,7 +30,7 @@ export const DOMAIN_TOOLS: DomainTool[] = [
   },
   {
     name: 'loadPracticeSetup',
-    description: 'Load the Bayview Family Dental sample practice (synthetic data): locations, jurisdiction packs, roles, staff, providers and approval policies. Idempotent. Needs canManageOnboarding.',
+    description: 'Load the Bayview Family Dental starting data (refused in production): locations, jurisdiction packs, roles, staff, providers and approval policies. Idempotent. Needs canManageOnboarding.',
     inputSchema: { type: 'object', properties: { idempotencyKey }, required: ['idempotencyKey'], additionalProperties: false },
     document: 'mutation LoadPracticeSetup($idempotencyKey: String!) { loadPracticeSetup(idempotencyKey: $idempotencyKey) }',
     field: 'loadPracticeSetup',
