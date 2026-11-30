@@ -337,6 +337,8 @@ export async function completeAppointment(_root: unknown, args: TransitionArgs, 
     const appointment = await loadScoped(uow.tx, locationIds, args.appointmentId)
     const location = await uow.tx.location.findUniqueOrThrow({ where: { id: appointment.locationId! }, select: { timeZone: true } })
     const updated = await transition<any>(uow, { model: 'Appointment', id: appointment.id, from: ['ready_for_checkout'], to: 'completed', expectedVersion: args.expectedVersion, actor, eventType: 'appointment.completed', data: { completedAt: uow.now } })
+    // The visit is over: its time no longer holds the chair or the provider (availability already treats it as free).
+    await uow.tx.appointmentSegment.updateMany({ where: { appointmentId: appointment.id }, data: { isActive: false } })
     await uow.tx.patient.update({ where: { id: appointment.patientId! }, data: { lastVisitOn: new Date(`${localDate(location.timeZone, appointment.startsAt)}T00:00:00Z`) } })
     // Recall recompute (§9) and claim drafts (§7.1) subscribe to this event in later phases.
     return updated

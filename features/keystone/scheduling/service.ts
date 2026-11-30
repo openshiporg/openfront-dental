@@ -256,7 +256,8 @@ export async function labGate(tx: Tx, appointmentId: string): Promise<{ blocked:
 
 /** Translate a database exclusion refusal into SLOT_TAKEN (the backstop fired after a race). */
 export function asSlotTaken(error: unknown): never {
-  const message = error instanceof Error ? error.message : String(error)
+  const e = error as any
+  const message = [e?.message, e?.extensions?.prisma?.message, e?.meta?.message, e?.meta?.code, e?.code, e?.originalError?.message, String(error)].filter(x => typeof x === 'string').join('\n')
   if (/exclusion constraint|exclusion_violation|23P01|is held for this time|already has an appointment/i.test(message)) {
     if (/patient_overlap/i.test(message)) throw new DomainError(Codes.PATIENT_UNAVAILABLE, 'The patient already has an appointment at this time.')
     throw new DomainError(Codes.SLOT_TAKEN, 'That chair was just booked or held by someone else. Pick another time.')
