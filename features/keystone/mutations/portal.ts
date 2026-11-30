@@ -63,7 +63,7 @@ export async function portalRequestCode(_root: unknown, args: { email: string },
   const known = await context.prisma.portalAccount.findUnique({ where: { email }, select: { id: true } })
   if (!known) {
     const site = await context.prisma.storefrontSite.findFirst({ where: { isPublished: true }, orderBy: { createdAt: 'asc' }, select: { location: { select: { isSynthetic: true } } } })
-    await context.prisma.portalAccount.create({ data: { email, status: 'invited', isSynthetic: Boolean(site?.location?.isSynthetic) } }).catch(() => null)
+    await context.prisma.portalAccount.create({ data: { email, status: 'invited', isSynthetic: false } }).catch(() => null)
   }
   const issued = await issuePortalCode(context.prisma, email)
   if (issued) {

@@ -123,7 +123,7 @@ export async function publicHoldSlot(_root: unknown, args: { slug: string; locat
     }
     const { hold } = await placeHold(uow, actor, {
       locationId: policy.locationId, operatoryId: args.operatoryId, typeId: args.typeId, startsAt: args.startsAt, providerId: args.providerId,
-      holderKind: 'public_api', holderRef: `public:${sha(token)}`, minutes: policy.holdMinutes, onlineOnly: true, isSynthetic: policy.location.isSynthetic,
+      holderKind: 'public_api', holderRef: `public:${sha(token)}`, minutes: policy.holdMinutes, onlineOnly: true, isSynthetic: false,
     })
     return { holdId: hold.id, expiresAt: hold.expiresAt.toISOString(), startsAt: hold.startsAt.toISOString(), endsAt: hold.endsAt.toISOString(), tokenHash: sha(token) }
   })
@@ -173,13 +173,13 @@ export async function publicSubmitBooking(_root: unknown, args: { slug: string; 
       const created = await createPatientIn(uow, actor, {
         firstName, lastName, dateOfBirth: String(contact.dateOfBirth ?? ''), homeLocationId: policy.locationId,
         contacts: [...(email ? [{ kind: 'email', value: email.value, isPrimary: true }] : []), ...(phone ? [{ kind: 'mobile', value: phone.value, isPrimary: true }] : [])],
-        isSynthetic: policy.location.isSynthetic,
+        isSynthetic: false,
       })
       patientId = created.id
     }
     const appointment = await createAppointment(uow, actor, {
       locationId: held.locationId!, operatoryId: held.operatoryId!, typeId: held.typeId!, startsAt: held.startsAt.toISOString(), providerId: held.providerId,
-      patientId, holdId: held.id, holderRef, source: 'online_booking', note: 'Booked online', isSynthetic: policy.location.isSynthetic,
+      patientId, holdId: held.id, holderRef, source: 'online_booking', note: 'Booked online', isSynthetic: false,
     })
     // Consent captured on the form, with evidence, on the contact points of the record that was booked.
     const points = await uow.tx.contactPoint.findMany({ where: { patientId, isActive: true, valueNormalized: { in: [email?.normalized ?? '', phone?.normalized ?? ''].filter(Boolean) } } })
@@ -191,14 +191,14 @@ export async function publicSubmitBooking(_root: unknown, args: { slug: string; 
     // A patient account for the person who booked, so the emailed sign-in code works straight away. Only on a record
     // this booking created, or on an existing record that already has this email on file: knowing someone's name,
     // birthday and phone number must never open their visits to a different email address.
-    if (email && (matchStatus !== 'matched' || points.some(p => p.kind === 'email'))) await openPortalAccess(uow, { patientId, email: email.normalized, dateOfBirth: String(contact.dateOfBirth ?? ''), isSynthetic: policy.location.isSynthetic })
+    if (email && (matchStatus !== 'matched' || points.some(p => p.kind === 'email'))) await openPortalAccess(uow, { patientId, email: email.normalized, dateOfBirth: String(contact.dateOfBirth ?? ''), isSynthetic: false })
     const publicRef = publicCode('BK')
     await uow.tx.publicBookingRequest.create({
       data: {
         siteId: site.id, locationId: held.locationId, publicRef, holdId: held.id, contact: { firstName, lastName, email: email?.normalized ?? '', phone: phone?.normalized ?? '', dateOfBirth: contact.dateOfBirth } as never,
         patientMatchId: patientId, matchStatus, matchEvidence: { candidates: candidates.map(c => ({ chartNumber: c.chartNumber, evidence: c.evidence, score: c.score })) } as never,
         intake: (args.intake ?? {}) as never, insuranceCapture: (args.insuranceCapture ?? {}) as never, appointmentId: appointment.id, status: 'booked',
-        ipHash: fingerprint, userAgentHash: userAgentFingerprint(context.req), captchaScore: captcha.score, isSynthetic: policy.location.isSynthetic,
+        ipHash: fingerprint, userAgentHash: userAgentFingerprint(context.req), captchaScore: captcha.score, isSynthetic: false,
       },
     })
     return { publicRef, status: 'booked', startsAt: appointment.startsAt.toISOString(), endsAt: appointment.endsAt.toISOString(), locationName: policy.location.name }
@@ -211,7 +211,7 @@ async function openPortalAccess(uow: UnitOfWork, input: { patientId: string; ema
   let account = await uow.tx.portalAccount.findUnique({ where: { email: input.email } })
   if (account && !['invited', 'active'].includes(account.status)) return
   if (!account) {
-    account = await uow.tx.portalAccount.create({ data: { email: input.email, status: 'invited', isSynthetic: input.isSynthetic } })
+    account = await uow.tx.portalAccount.create({ data: { email: input.email, status: 'invited', isSynthetic: false } })
     auditCreate(uow, actor, 'PortalAccount', account.id, 'portal.account_invited', { source: 'online_booking' })
   }
   if (await uow.tx.portalScope.findFirst({ where: { accountId: account.id, patientId: input.patientId, status: 'active' } })) return
