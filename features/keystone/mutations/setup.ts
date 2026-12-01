@@ -5,7 +5,7 @@ import { seedPhase3 } from '../seed/insurance'
 import { seedLedger } from '../seed/ledger'
 import { seedClaimReference, seedClaimSample } from '../seed/claims'
 
-/** Onboarding: load the Bayview Family Dental starting data (fictional people only; refused in production). Idempotent per key and per record. */
+/** Onboarding: load the Bayview Family Dental starting data (fictional people only; only into a new practice, see assertFreshPractice). Idempotent per key and per record. */
 export async function loadPracticeSetup(_root: unknown, args: { idempotencyKey: string }, context: any) {
   const actor = actorFromSession(context.session)
   requirePermission(actor, 'canManageOnboarding')

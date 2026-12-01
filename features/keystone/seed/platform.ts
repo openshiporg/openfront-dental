@@ -5,6 +5,7 @@ import { auditCreate } from '../lib/cas'
 import { PACKS } from '../lib/jurisdiction'
 import type { Actor } from '../lib/actor'
 import type { UnitOfWork } from '../lib/unitOfWork'
+import { DomainError, Codes } from '../lib/errors'
 import { APPROVAL_POLICIES, LOCATIONS, PRACTICE, ROLES, STAFF } from './practice'
 
 /**
@@ -23,10 +24,25 @@ const UNUSABLE_PASSWORD_HASH = '$2a$10$3dITCbIvf5zFA.1U8KZDhOHC3EEexi3KYy5ysZK1c
 
 const day = (date: string) => new Date(`${date}T00:00:00Z`)
 
-export async function seedPracticePlatform(uow: UnitOfWork, actor: Actor) {
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('The Bayview Family Dental starting data is not loaded into a production deployment (I-G3).')
+/**
+ * The starting data goes only into a new practice (I-G3): one with no practice details yet, or one whose practice
+ * details and patients all came from this same starting data (a load that stopped part way can finish). Once the
+ * practice has its own details or a patient of its own, loading is refused, so nothing real is mixed or overwritten.
+ */
+export async function assertFreshPractice(uow: UnitOfWork) {
+  const { tx } = uow
+  const practice = await tx.practiceSettings.findUnique({ where: { id: 1 }, select: { isSynthetic: true } })
+  if (practice && !practice.isSynthetic) {
+    throw new DomainError(Codes.GUARD_FAILED, 'This practice is already set up with its own details, so the starting data was not loaded.')
   }
+  const ownPatients = await tx.patient.count({ where: { isSynthetic: false } })
+  if (ownPatients > 0) {
+    throw new DomainError(Codes.GUARD_FAILED, 'This practice already has its own patients, so the starting data was not loaded.')
+  }
+}
+
+export async function seedPracticePlatform(uow: UnitOfWork, actor: Actor) {
+  await assertFreshPractice(uow)
   const { tx, now } = uow
   const created: Record<string, number> = { practice: 0, jurisdictionPacks: 0, locations: 0, roles: 0, staff: 0, assignments: 0, providers: 0, approvalPolicies: 0 }
   const meta = { metadata: { seed: true, synthetic: true } }
