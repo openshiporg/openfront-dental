@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { q, practiceTimeZone } from '../../lib/server';
 import { when, label, calendarDate, chartLabel} from '../../lib/format';
-import { Page, Section, Row, Empty, Meta, Tabs, TitleLine } from '../../components/ui';
+import { Page, Section, Row, Empty, Meta, Tabs, TitleLine, ShowMore } from '../../components/ui';
 import { ActionButton } from '../../components/ActionButton';
 import { CommandForm } from '../../components/CommandForm';
 
@@ -36,7 +36,7 @@ export default async function BookingRequestsPage({ searchParams }: { searchPara
         { key: 'reviewed', label: 'Reviewed', href: '/dashboard/platform/schedule/booking-requests?view=reviewed', count: data.reviewed },
       ]} />
       <Section title={view === 'open' ? 'Booked online, waiting for review' : 'Reviewed'}>
-        {data.publicBookingRequests.length ? data.publicBookingRequests.map((r: any) => {
+        <ShowMore first={5}>{data.publicBookingRequests.length ? data.publicBookingRequests.map((r: any) => {
           const c = r.contact ?? {};
           // The chart the booking already landed on is not a "possible" other patient; offering to merge it with itself is noise.
           const candidates = ((r.matchEvidence?.candidates ?? []) as { chartNumber: string; evidence: string[]; score: number }[]).filter((x) => x.chartNumber !== r.patientMatch?.chartNumber);
@@ -70,7 +70,7 @@ export default async function BookingRequestsPage({ searchParams }: { searchPara
               </div>
             </Row>
           );
-        }) : <Empty>{view === 'open' ? 'No online bookings to review.' : 'Nothing reviewed yet.'}</Empty>}
+        }) : <Empty>{view === 'open' ? 'No online bookings to review.' : 'Nothing reviewed yet.'}</Empty>}</ShowMore>
       </Section>
       <p className="text-xs text-muted-foreground">Every request here already holds its time on the schedule. Keep it, or reject it to free the time.</p>
     </Page>

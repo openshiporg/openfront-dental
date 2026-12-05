@@ -48,9 +48,9 @@ export default async function LocationsPage({ searchParams }: { searchParams?: P
       </Section>
       <div className="grid min-w-0 gap-6 lg:grid-cols-2">
         <Section title="Operatories">
-          {data.operatories.length ? data.operatories.map((o: any) => (
+          <ShowMore first={6}>{data.operatories.length ? data.operatories.map((o: any) => (
             <Row key={o.id}><TitleLine status={o.isActive ? 'active' : 'archived'}><span><span className="font-medium">{o.code}</span> {o.name}</span></TitleLine><Meta>{title(o.kind)}</Meta></Row>
-          )) : <Empty>No chairs yet.</Empty>}
+          )) : <Empty>No chairs yet.</Empty>}</ShowMore>
         </Section>
         <Section title="Closures">
           {data.closureDays.length ? data.closureDays.map((c: any) => (
@@ -59,7 +59,7 @@ export default async function LocationsPage({ searchParams }: { searchParams?: P
         </Section>
       </div>
       <Section title="Schedule templates">
-        {data.scheduleTemplates.length ? data.scheduleTemplates.map((t: any) => (
+        <ShowMore first={3}>{data.scheduleTemplates.length ? data.scheduleTemplates.map((t: any) => (
           <div key={t.id} className="space-y-2 border-b py-3 last:border-b-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0"><TitleLine status={t.status}><span className="font-medium">{t.name}</span></TitleLine><Meta>from {calendarDate(t.effectiveFrom)}{t.effectiveTo ? ` to ${calendarDate(t.effectiveTo)}` : ''} · {t.blocks.length} blocks</Meta></div>
@@ -82,7 +82,7 @@ export default async function LocationsPage({ searchParams }: { searchParams?: P
             </div>
             </details>
           </div>
-        )) : <Empty>No templates. Draft one in the admin (Schedule templates) and publish it here.</Empty>}
+        )) : <Empty>No templates. Draft one in the admin (Schedule templates) and publish it here.</Empty>}</ShowMore>
       </Section>
       <Section title="Appointment types">
         <ShowMore first={6}>{meta.appointmentTypes.map((t: any) => {
