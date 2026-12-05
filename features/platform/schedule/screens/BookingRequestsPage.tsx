@@ -62,8 +62,10 @@ export default async function BookingRequestsPage({ searchParams }: { searchPara
                   </div>
                 ) : null}
                 {!r.reviewedAt && candidates.length ? (
+                  <details className="text-sm"><summary className="inline-flex min-h-11 cursor-pointer items-center font-medium md:min-h-0">Same person as an existing chart?</summary>
                   <CommandForm op="reviewBookingRequest" submitLabel="Same person: propose merge" columns={1} paths={PATHS} fixed={{ requestId: r.id, decision: 'link', expectedVersion: r.version }}
                     fields={[{ name: 'existingPatientId', label: 'Existing chart', kind: 'select', options: candidates.map((x) => ({ value: `chart:${chartLabel(x.chartNumber)}`, label: chartLabel(x.chartNumber) })) }]} />
+                  </details>
                 ) : null}
               </div>
             </Row>

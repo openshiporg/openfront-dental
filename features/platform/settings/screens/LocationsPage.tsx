@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { q } from '../../lib/server';
 import { money, label, title, calendarDate, zoneLabel } from '../../lib/format';
 import { officeName } from '../../lib/format';
-import { Page, Section, Row, Empty, Meta, Status, Tabs, TitleLine } from '../../components/ui';
+import { Page, Section, Row, Empty, Meta, Status, Tabs, TitleLine, ShowMore } from '../../components/ui';
 import { ActionButton } from '../../components/ActionButton';
 import { CommandForm } from '../../components/CommandForm';
 import { holdsAny } from '../../lib/server';
@@ -67,6 +67,9 @@ export default async function LocationsPage({ searchParams }: { searchParams?: P
                 {t.status === 'draft' ? <ActionButton op="publishScheduleTemplate" vars={{ templateId: t.id, expectedVersion: t.version }} confirm="Publish this template? The current one ends the day before it starts." paths={path}>Publish</ActionButton> : null}
               </span>
             </div>
+            {/* The weekly blocks fold away: a published template is long and is read rarely; a draft opens so it can be checked before publishing. */}
+            <details open={t.status === 'draft'} className="group">
+            <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium md:min-h-0">{t.blocks.length} weekly {t.blocks.length === 1 ? 'block' : 'blocks'}</summary>
             <div className="max-w-full overflow-x-auto">
               <table className="w-full min-w-[34rem] text-xs">
                 <thead><tr className="text-left font-medium text-muted-foreground"><th className="py-1">Day</th><th>Chair</th><th>Hours</th><th>Provider</th><th>Block</th><th>Types</th><th>Online</th></tr></thead>
@@ -77,11 +80,12 @@ export default async function LocationsPage({ searchParams }: { searchParams?: P
                 </tbody>
               </table>
             </div>
+            </details>
           </div>
         )) : <Empty>No templates. Draft one in the admin (Schedule templates) and publish it here.</Empty>}
       </Section>
       <Section title="Appointment types">
-        {meta.appointmentTypes.map((t: any) => {
+        <ShowMore first={6}>{meta.appointmentTypes.map((t: any) => {
           const pattern = (Array.isArray(t.defaultPattern) ? t.defaultPattern : []) as { role: string; units: number }[];
           return (
             <Row key={t.id}>
@@ -92,7 +96,7 @@ export default async function LocationsPage({ searchParams }: { searchParams?: P
               <Meta>{[t.onlineBookable ? `online as “${t.publicName || t.name}”` : '', t.newPatientOnly ? 'new patients' : '', t.requiresDentistOnSite ? 'dentist on site' : ''].filter(Boolean).join(' · ')}</Meta>
             </Row>
           );
-        })}
+        })}</ShowMore>
       </Section>
       <Section title="Online booking">
         {data.onlineBookingPolicies.length ? data.onlineBookingPolicies.map((p: any) => (
