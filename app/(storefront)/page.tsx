@@ -61,7 +61,7 @@ export default async function Home() {
           <h2 id="visits-h" className={h2}>Our visits</h2>
           <ul className="mt-5 divide-y divide-[#cfc6b4] border-y border-[#cfc6b4] text-lg">
             {[...visits.values()].map(v => (
-              <li key={v.name} className="flex min-h-12 items-center justify-between gap-4 py-2"><span>{v.name}</span><span className="shrink-0 text-[#4c5a58]">{[v.minutes ? `${v.minutes} min` : '', v.price > 0n ? dollars(v.price) : ''].filter(Boolean).join(' · ')}</span></li>
+              <li key={v.name} className="flex min-h-12 items-center justify-between gap-4 py-2"><Link href={`/book?visit=${encodeURIComponent(v.name)}`} className="inline-flex min-h-11 items-center underline decoration-[#3a9e98]/60 decoration-1 underline-offset-4 hover:decoration-[#3a9e98] hover:decoration-2">{v.name}</Link><span className="shrink-0 text-[#4c5a58]">{[v.minutes ? `${v.minutes} min` : '', v.price > 0n ? dollars(v.price) : ''].filter(Boolean).join(' · ')}</span></li>
             ))}
             {extras.map(n => <li key={n} className="flex min-h-12 items-center justify-between gap-4 py-2"><span>{n}</span><span className="shrink-0 text-[#4c5a58]">Varies</span></li>)}
           </ul>
