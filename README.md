@@ -6,6 +6,19 @@ Openfront Dental runs a dental practice on one system: patients and families, sc
 
 Built on Next.js and KeystoneJS 6 with PostgreSQL.
 
+## Demo
+
+| | |
+|---|---|
+| **Storefront** | [dental.openship.org](https://dental.openship.org) |
+| **Dashboard** | [dental.openship.org/dashboard](https://dental.openship.org/dashboard) |
+| **User** | `admin@bayviewfamilydental.com` |
+| **Password** | `Bay-DY-4LKXtWdjfrOmyYlQ` |
+
+[Learn more →](https://openship.org/products/openfront-dental)
+
+[Documentation →](https://docs.openship.org/docs/openfront/dental/)
+
 ## What works today
 
 - **Practice set-up (Phase 0):** locations, operatories, staff with licences, NPIs and supervision rules, roles scoped to locations, two-person approvals, a hash-chained audit log, a read audit on every patient record, Florida and generic state rules packs, and MFA for staff.
