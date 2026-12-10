@@ -95,6 +95,7 @@ const RESOLVERS: Record<string, Resolver> = {
   overrideScrub: claims.overrideScrub,
   releaseClaim: claims.releaseClaim,
   exportClaimCsv: claims.exportClaimCsv,
+  markClaimSentManually: claims.markClaimSentManually,
   correctClaim: claims.correctClaim,
   voidClaim: claims.voidClaim,
   addClaimAttachment: claims.addClaimAttachment,

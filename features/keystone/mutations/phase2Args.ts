@@ -71,6 +71,7 @@ export const PHASE2_ARGS: Record<string, Record<string, string>> = {
   overrideScrub: { claimId: 'ID!', expectedVersion: 'Int!', reason: 'String!' },
   releaseClaim: { claimId: 'ID!', expectedVersion: 'Int!' },
   exportClaimCsv: { claimId: 'ID!' },
+  markClaimSentManually: { claimId: 'ID!', expectedVersion: 'Int!', reason: 'String!' },
   correctClaim: { claimId: 'ID!', expectedVersion: 'Int!', reason: 'String!' },
   voidClaim: { claimId: 'ID!', expectedVersion: 'Int!', reason: 'String!' },
   addClaimAttachment: { claimId: 'ID!', kind: 'String!', route: 'String!', description: 'String!' },

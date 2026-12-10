@@ -48,13 +48,14 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
           {c.status === 'scrubbed' ? <ActionButton op="overrideScrub" vars={vars} ask="Why is it fine to send this as it is?" confirm="Send despite the findings?" paths={paths}>Send anyway</ActionButton> : null}
           {c.status === 'ready' ? <ActionButton op="releaseClaim" vars={vars} confirm="Release this claim? With a clearinghouse connected it is sent now; without one it stays a manual export that you submit yourself. It cannot be edited after this." paths={paths}>Release claim</ActionButton> : null}
           {c.status === 'released' ? <DownloadButton op="exportClaimCsv" vars={{ claimId: c.id }} paths={paths}>Download claim data (CSV)</DownloadButton> : null}
+          {c.status === 'released' ? <ActionButton op="markClaimSentManually" vars={vars} ask="Where did you send it? (for example the payer portal and the confirmation number)" confirm="Mark this claim as sent? Only do this after you have submitted it." paths={paths}>I sent it</ActionButton> : null}
           {c.status === 'submission_unknown' ? <ActionButton op="requestClaimStatus" vars={{ claimId: c.id }} paths={paths}>Ask the payer if they have it</ActionButton> : null}
           {['acknowledged', 'pending_payer', 'adjudicated', 'rejected', 'submission_unknown', 'appeal_decided'].includes(c.status) ? <ActionButton op="correctClaim" vars={vars} ask="What needs to change?" paths={paths}>Correct and resend</ActionButton> : null}
           {c.status !== 'voided' && c.status !== 'closed' ? <ActionButton op="voidClaim" vars={vars} ask="Why is this claim being cancelled?" confirm={SENT.includes(c.status) ? 'Ask the payer to cancel this claim?' : 'Cancel this claim?'} paths={paths}>{SENT.includes(c.status) ? 'Cancel with payer' : 'Cancel claim'}</ActionButton> : null}
         </div>
         {c.recouped ? <Meta>The payer took this payment back.</Meta> : null}
       </Section>
-      {c.status === 'released' ? <Section title="Manual export"><Meta>No clearinghouse has accepted this claim, so it has not been sent. Download the claim data and submit it through the payer's portal, or connect a clearinghouse key. It stays here, unsent, until a clearinghouse answers.</Meta></Section> : null}
+      {c.status === 'released' ? <Section title="Manual export"><Meta>No clearinghouse has accepted this claim, so it has not been sent. Download the claim data and submit it through the payer's portal, or connect a clearinghouse key. Once you have submitted it, choose “I sent it” so the payer’s payment can be posted against it.</Meta></Section> : null}
       {findings.length ? (
         <Section title="Found when checking">
           {findings.map((f, i) => <Row key={i}><span className="min-w-0"><span className="font-medium">{RULE_WORDS[f.kind] ?? title(f.kind)}</span><br /><Meta>{f.message}</Meta></span><Meta>{f.severity === 'block' ? 'Must fix' : 'Warning'}</Meta></Row>)}

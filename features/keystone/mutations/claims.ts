@@ -180,6 +180,21 @@ export async function exportClaimCsv(_root: unknown, args: { claimId: string; id
   return { replay: result.replay, ...result.value }
 }
 
+/** Without a clearinghouse the office submits the exported claim through the payer's portal or by mail. A person says so here; only then can the payer's EOB be posted against it. */
+export async function markClaimSentManually(_root: unknown, args: { claimId: string; expectedVersion: number; reason: string; idempotencyKey: string }, context: Ctx) {
+  const { actor, locationIds } = staff(context)
+  requirePermission(actor, 'canSubmitClaims')
+  const reason = requireReason(args.reason)
+  const { idempotencyKey, ...params } = args
+  const result = await command(context.prisma, { name: 'claim.mark_sent_manually', actor, idempotencyKey, params }, async uow => {
+    const claim = await scopedClaim(uow.tx, locationIds, args.claimId)
+    if (claim.status !== 'released') throw new DomainError(Codes.INVALID_TRANSITION, 'Only a released claim that has not been sent can be marked as sent.')
+    const moved = await transition<any>(uow, { model: 'Claim', id: claim.id, from: ['released'], to: 'submitted', expectedVersion: args.expectedVersion, actor, eventType: 'claim.marked_sent_manually', reason, data: { submittedAt: uow.now } })
+    return { id: claim.id, status: moved.status }
+  })
+  return { replay: result.replay, ...result.value }
+}
+
 /** Something about a sent claim must change: it goes back to staff, and the next release is a replacement version. */
 export async function correctClaim(_root: unknown, args: { claimId: string; expectedVersion: number; reason: string; idempotencyKey: string }, context: Ctx) {
   const { actor, locationIds } = staff(context)

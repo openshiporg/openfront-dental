@@ -515,6 +515,10 @@ describe.skipIf(!hasTestDatabase)('Phase 4 slice 2: claims and remittances (data
       expect(file.rows).toBeGreaterThan(0)
       expect(file.text).toContain(after.ref)
       expect(file.text).not.toMatch(/SUM-4401-A/)
+      const released = await prisma.claim.findUniqueOrThrow({ where: { id: ready.id } })
+      await expect(run('markClaimSentManually', { claimId: ready.id, expectedVersion: released.version }, biller)).rejects.toThrow()
+      const sent = await run('markClaimSentManually', { claimId: ready.id, expectedVersion: released.version, reason: 'Payer portal, confirmation 7781' }, biller)
+      expect(sent.status).toBe('submitted')
     } finally {
       await prisma.adapterInstallation.updateMany({ where: { area: 'clearinghouse' }, data: { status: 'live', mode: 'live' } })
     }
