@@ -25,7 +25,16 @@ Built on Next.js and KeystoneJS 6 with PostgreSQL.
 - **Patients and scheduling (Phase 1):** patients and families with alerts, duplicate detection and two-person merges you can undo for 30 days; a schedule by operatory and provider with production goals, schedule templates, holds, an ASAP list, confirmations and booking requests; appointment reminders with consent and quiet hours checked again at send time, and C and STOP replies. The database refuses a double-booked chair or patient, even under 50 bookings at once.
 - **APIs:** a public booking API that never reveals whether someone is already a patient, and a patient portal API with one-time codes and guardian access that ends at the age of majority. See [docs/public-api.md](./docs/public-api.md).
 
-Coming next: the clinical chart, insurance and eligibility, claims and the patient ledger, then the AI agents (see the build plan).
+- **Clinical chart, perio, notes, treatment plans, forms and consents** (`docs/clinical.md`), **insurance, eligibility, claims and remittances** (`docs/insurance.md`), **the patient ledger, payments, refunds, statements, payment plans and memberships**, **day and month close**, recall, lab cases, reviews, prescriptions, compliance and privacy, import and export, and the voice receptionist and AI assistant, each behind approvals and an audit trail.
+- **No clearinghouse key:** eligibility is verified by phone or portal and entered with its source; a released claim is downloaded as CSV, submitted through the payer's portal, then marked "I sent it" so the payer's EOB can be posted against it. With a Stedi key the same claim is sent and answered automatically.
+
+## Where things live (for an agent extending it)
+
+- **Models:** `features/keystone/models/*.ts`, one file per area; roles and their permissions in `features/keystone/seed/practice.ts`.
+- **Commands (every write):** `features/keystone/mutations/*.ts`. A command checks `requirePermission`, runs inside `command()` with an idempotency key, moves status only through `transition()`, and writes an audit event. To add one: write the function, add its arguments to `mutations/phase2Args.ts`, register it in `mutations/phase2Ops.ts`, add it to `schema.graphql`, then call it from a screen with `ActionButton` or `CommandForm`.
+- **Screens:** `features/platform/<area>/screens`; the public site, booking and pay links are in `features/storefront` and `app/pay`.
+- **Adapters (card processor, clearinghouse, voice):** `features/integrations/*`, each behind an interface that refuses plainly when no key is set.
+- **Migrate:** `npm run migrate:gen` against a scratch database, then `npm run migrate`.
 
 ## Sample practice
 
