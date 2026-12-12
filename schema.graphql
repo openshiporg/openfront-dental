@@ -2784,6 +2784,8 @@ type PracticeSettings {
   strictAgentOwnerSoD: Boolean
   aiAutonomyAllowed: Boolean
   requireStaffMfa: Boolean
+  logoIcon: String
+  logoColor: String
   version: Int
   createdAt: DateTime
   updatedAt: DateTime
@@ -2820,6 +2822,8 @@ input PracticeSettingsWhereInput {
   strictAgentOwnerSoD: BooleanFilter
   aiAutonomyAllowed: BooleanFilter
   requireStaffMfa: BooleanFilter
+  logoIcon: StringFilter
+  logoColor: StringFilter
   version: IntFilter
   createdAt: DateTimeFilter
   updatedAt: DateTimeFilter
@@ -2860,6 +2864,8 @@ input PracticeSettingsOrderByInput {
   strictAgentOwnerSoD: OrderDirection
   aiAutonomyAllowed: OrderDirection
   requireStaffMfa: OrderDirection
+  logoIcon: OrderDirection
+  logoColor: OrderDirection
   version: OrderDirection
   createdAt: OrderDirection
   updatedAt: OrderDirection
@@ -2888,6 +2894,8 @@ input PracticeSettingsUpdateInput {
   strictAgentOwnerSoD: Boolean
   aiAutonomyAllowed: Boolean
   requireStaffMfa: Boolean
+  logoIcon: String
+  logoColor: String
   version: Int
   createdAt: DateTime
   updatedAt: DateTime
@@ -2921,6 +2929,8 @@ input PracticeSettingsCreateInput {
   strictAgentOwnerSoD: Boolean
   aiAutonomyAllowed: Boolean
   requireStaffMfa: Boolean
+  logoIcon: String
+  logoColor: String
   version: Int
   createdAt: DateTime
   updatedAt: DateTime
@@ -19451,11 +19461,12 @@ type Mutation {
   grantPortalAccess(patientId: ID!, email: String!, relationship: String!, capabilities: [String!], expiresAt: String, validUntilMajority: Boolean, idempotencyKey: String!): JSON
   revokePortalScope(portalScopeId: ID!, reason: String!, idempotencyKey: String!): JSON
   suspendPortalAccount(portalAccountId: ID!, reason: String!, idempotencyKey: String!): JSON
-  publicHoldSlot(slug: String!, locationId: ID, typeId: ID!, operatoryId: ID!, startsAt: String!, providerId: ID, captchaToken: String, idempotencyKey: String!): JSON
+  publicHoldSlot(slug: String!, locationId: ID, typeId: ID!, operatoryId: ID!, startsAt: String!, providerId: ID, captchaToken: String, replaceHoldId: ID, replaceHoldToken: String, idempotencyKey: String!): JSON
   publicSubmitBooking(slug: String!, holdId: ID!, holdToken: String!, contact: JSON!, intake: JSON, insuranceCapture: JSON, captchaToken: String, idempotencyKey: String!): JSON
   reviewBookingRequest(requestId: ID!, decision: String!, expectedVersion: Int!, existingPatientId: ID, note: String, idempotencyKey: String!): JSON
   portalRequestCode(email: String!): JSON
   portalSession(email: String!, code: String!): JSON
+  portalRegister(firstName: String!, lastName: String!, dateOfBirth: String!, phone: String, locationId: ID): JSON
   portalConfirm(appointmentId: ID!, expectedVersion: Int, idempotencyKey: String!): JSON
   portalCancel(appointmentId: ID!, expectedVersion: Int, reason: String, idempotencyKey: String!): JSON
   portalReschedule(appointmentId: ID!, expectedVersion: Int, operatoryId: ID!, startsAt: String!, providerId: ID, idempotencyKey: String!): JSON

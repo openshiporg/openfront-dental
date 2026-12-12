@@ -1,4 +1,4 @@
-import { Mark } from './Brand'
+import { StoreLogoMark } from './StoreLogoMark'
 import { addressLine, hoursLines, zoneLabel, type Site } from '../lib/api'
 
 export function Footer({ site }: { site: Site }) {
@@ -8,7 +8,7 @@ export function Footer({ site }: { site: Site }) {
       <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-8 sm:px-10 md:grid-cols-2">
         <div className="space-y-2 text-[0.95rem] leading-relaxed">
           <div className="flex items-center gap-2.5 text-[#0f6b66]">
-            <Mark className="size-8 text-[#3a9e98]" />
+            <StoreLogoMark className="size-8" />
             <span className="font-[family-name:var(--font-sf-brand)] text-xl font-semibold lowercase">{site.practiceName}</span>
           </div>
           {first ? (

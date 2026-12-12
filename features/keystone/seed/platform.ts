@@ -6,6 +6,7 @@ import { PACKS } from '../lib/jurisdiction'
 import type { Actor } from '../lib/actor'
 import type { UnitOfWork } from '../lib/unitOfWork'
 import { DomainError, Codes } from '../lib/errors'
+import { DEFAULT_STORE_LOGO_COLOR, DEFAULT_STORE_LOGO_ICON } from '../../platform/store-settings/lib/store-logo'
 import { APPROVAL_POLICIES, LOCATIONS, PRACTICE, ROLES, STAFF } from './practice'
 
 /**
@@ -48,7 +49,7 @@ export async function seedPracticePlatform(uow: UnitOfWork, actor: Actor) {
   const meta = { metadata: { seed: true, synthetic: true } }
 
   if (!(await tx.practiceSettings.findUnique({ where: { id: 1 } }))) {
-    await tx.practiceSettings.create({ data: { id: 1, ...PRACTICE, isSynthetic: true } })
+    await tx.practiceSettings.create({ data: { id: 1, logoIcon: DEFAULT_STORE_LOGO_ICON, logoColor: DEFAULT_STORE_LOGO_COLOR, ...PRACTICE, isSynthetic: true } })
     auditCreate(uow, actor, 'PracticeSettings', '1', 'practice.created', PRACTICE, meta)
     created.practice += 1
   }

@@ -55,12 +55,13 @@ export const platformNavItems: PlatformNavItem[] = [
   { title: 'Audit log', href: '/platform/audit', color: 'slate', description: 'Hash-chained audit events and chain verification.', icon: BookOpenCheck, group: 'practice' },
   { title: 'Privacy', href: '/platform/privacy', color: 'rose', description: 'Patient privacy requests, disclosures, records exports, emergency access and who read records.', icon: ShieldCheck, group: 'practice' },
   { title: 'Sign-in security', href: '/platform/settings/security', color: 'slate', description: 'Two-step verification and recovery codes.', icon: KeyRound, group: 'practice' },
+  { title: 'Store Settings', href: '/platform/store', color: 'slate', description: 'The practice logo and its colour on the patient site.', icon: Settings, group: 'practice' },
   { title: 'Practice settings', href: '/platform/settings', color: 'slate', description: 'Practice profile, jurisdiction packs and approval policies.', icon: Settings, group: 'practice' },
 ]
 
 /** Routes that exist in this build. Others stay out of the menu until their phase ships. */
 export const SHIPPED_ROUTES = new Set<string>([
-  '/platform/approvals', '/platform/audit', '/platform/settings/security', '/platform/settings',
+  '/platform/approvals', '/platform/audit', '/platform/settings/security', '/platform/settings', '/platform/store',
   // Phase 1
   '/platform/schedule', '/platform/patients', '/platform/schedule/asap', '/platform/schedule/confirmations', '/platform/schedule/booking-requests', '/platform/settings/locations',
   // Phase 2

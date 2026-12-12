@@ -6,6 +6,7 @@ import { choice, fixedChoice, lifecycle, minor, readOnly, systemText, versionFie
 import { governed, immutable, managed, serverOnly } from './listAccess'
 import { allOfficesOnly, approvalFilter, ownActionsOnly, scopedBy, scopedGoverned } from './scope'
 import { trackingFields } from './trackingFields'
+import { storeLogoFields } from './storeLogoFields'
 
 /*
  * Practice, access and platform spine (SCHEMA §1, §17, §18).
@@ -42,6 +43,7 @@ export const PracticeSettings = list({
     strictAgentOwnerSoD: checkbox({ ...readOnly, defaultValue: true }),
     aiAutonomyAllowed: checkbox({ ...readOnly, defaultValue: false }),
     requireStaffMfa: checkbox({ ...readOnly, defaultValue: true }),
+    ...storeLogoFields,
     version: versionField(),
     ...trackingFields,
   },

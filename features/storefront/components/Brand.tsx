@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { StoreLogoMark } from './StoreLogoMark'
 
 export function Mark({ className = 'size-8' }: { className?: string }) {
   return (
@@ -15,7 +16,7 @@ export function Brand({ name }: { name: string }) {
   const last = words.pop() ?? ''
   return (
     <Link href="/" aria-label={name} className="flex min-h-11 items-center gap-2.5 text-[#0f6b66] no-underline">
-      <Mark className="size-8 shrink-0 text-[#3a9e98]" />
+      <StoreLogoMark className="size-8" />
       <span className="font-[family-name:var(--font-sf-brand)] text-[1.2rem] leading-none sm:text-[1.45rem]">
         {words.length ? <span className="font-semibold">{words.join(' ')} </span> : null}<span className="font-normal">{last}</span>
       </span>
