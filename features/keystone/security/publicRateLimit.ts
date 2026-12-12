@@ -16,7 +16,11 @@ export type PublicLimits = { perClientPerHour: number; perContactPerDay: number;
 export const DEFAULT_PUBLIC_LIMITS: PublicLimits = { perClientPerHour: 60, perContactPerDay: 10, globalPerMinute: 120 }
 
 const keyHash = (value: string) => createHash('sha256').update(value).digest('hex').slice(0, 40)
-const secret = () => process.env.SESSION_SECRET || 'local-development-session-secret-change-me-now'
+const secret = () => {
+  const value = process.env.SESSION_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'local-development-session-secret-change-me-now')
+  if (value.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.')
+  return value
+}
 
 /** A keyed hash of the client (for PublicBookingRequest.ipHash), never the address itself. */
 export const clientFingerprint = (req: unknown) => createHmac('sha256', secret()).update(clientKey(req, secret())).digest('hex').slice(0, 32)

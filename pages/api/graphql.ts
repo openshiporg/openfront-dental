@@ -17,6 +17,12 @@ export const config = {
 
 const PURPOSES = new Set(['treatment', 'payment', 'operations', 'patient_request', 'break_glass'])
 
+const sessionSecret = () => {
+  const value = process.env.SESSION_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'local-development-session-secret-change-me-now')
+  if (value.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.')
+  return value
+}
+
 const yoga = createYoga({
   graphqlEndpoint: '/api/graphql',
   schema: keystoneContext.graphql.schema,
@@ -35,11 +41,11 @@ const yoga = createYoga({
     // Bounded query depth and size (list sizes are bounded per list by graphql.maxTake).
     queryLimitsPlugin(),
     // Sign-in, MFA, reset and first-user mutations are counted per client and per account.
-    authRateLimitPlugin({ prisma: () => keystoneContext.prisma as any, secret: () => process.env.SESSION_SECRET || 'local-development-session-secret-change-me-now' }),
+    authRateLimitPlugin({ prisma: () => keystoneContext.prisma as any, secret: sessionSecret }),
     // MCP OAuth scopes only narrow: read-only tokens can't mutate, no token can manage credentials.
     mcpScopeGuardPlugin(),
     // Every selection of a tiered field writes a PhiReadAudit row; a failed write withholds the data.
-    phiReadAuditPlugin({ schema: keystoneContext.graphql.schema, prisma: () => keystoneContext.prisma, secret: () => process.env.SESSION_SECRET || 'local-development-session-secret-change-me-now' }),
+    phiReadAuditPlugin({ schema: keystoneContext.graphql.schema, prisma: () => keystoneContext.prisma, secret: sessionSecret }),
   ],
 })
 
