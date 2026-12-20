@@ -2,7 +2,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { keystoneContext } from '@/features/keystone/context'
 import { BookingPanel } from '@/features/storefront/components/BookingPanel'
-import { addressLine, hoursLines, zoneLabel } from '@/features/storefront/lib/api'
+import { directoryAddress } from '@/features/storefront/lib/locationDirectory'
+import { hoursLines, zoneLabel } from '@/features/storefront/lib/api'
 import { loadSite } from '@/features/storefront/lib/site'
 
 export const dynamic = 'force-dynamic'
@@ -10,7 +11,7 @@ export const dynamic = 'force-dynamic'
 const h2 = 'text-[2rem] font-semibold leading-tight text-[#0b4f4b] sm:text-[2.6rem]'
 const norm = (n: string) => n.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w && w !== 'and').map(w => w.replace(/s$/, '')).join(' ')
 const words = (v: string) => v.replace(/_/g, ' ')
-const mapUrl = (name: string, a: Parameters<typeof addressLine>[0]) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${addressLine(a)}`)}`
+const mapUrl = (name: string, a: Parameters<typeof directoryAddress>[0]) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${directoryAddress(a)}`)}`
 const dollars = (minor: bigint) => `$${minor / 100n}${minor % 100n ? `.${String(minor % 100n).padStart(2, '0')}` : ''}`
 
 export default async function Home() {
@@ -109,7 +110,7 @@ export default async function Home() {
             <li key={l.id} className="py-4 text-lg">
               <a href={mapUrl(l.name, l.address)} target="_blank" rel="noreferrer" className="block underline decoration-[#3a9e98] decoration-2 underline-offset-4">
                 <span className="block font-semibold text-[#0b4f4b]">{l.name.replace(`${site.practiceName} — `, '')}</span>
-                <span className="block">{addressLine(l.address)}</span>
+                <span className="block">{directoryAddress(l.address)}</span>
               </a>
               <p><a href={`tel:${l.phone.replace(/[^\d+]/g, '')}`} className="inline-flex min-h-11 items-center underline underline-offset-2">{l.phone}</a></p>
               {hoursLines(l.hours).map(t => <p key={t} className="text-base text-[#4c5a58]">{t} {zoneLabel(l.timeZone)}</p>)}

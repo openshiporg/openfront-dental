@@ -1,5 +1,6 @@
 import { StoreLogoMark } from './StoreLogoMark'
-import { addressLine, hoursLines, zoneLabel, type Site } from '../lib/api'
+import { directoryAddress } from '../lib/locationDirectory'
+import { hoursLines, zoneLabel, type Site } from '../lib/api'
 
 export function Footer({ site }: { site: Site }) {
   const first = site.locations[0]
@@ -21,9 +22,9 @@ export function Footer({ site }: { site: Site }) {
         <ul className="divide-y divide-[#b9d3cc] text-[0.95rem] leading-relaxed">
           {site.locations.map(l => (
             <li key={l.id}>
-              <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.name} ${addressLine(l.address)}`)}`} target="_blank" rel="noreferrer" className="block min-h-11 py-2 underline-offset-2 hover:underline">
+              <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.name} ${directoryAddress(l.address)}`)}`} target="_blank" rel="noreferrer" className="block min-h-11 py-2 underline-offset-2 hover:underline">
                 <span className="block font-medium">{l.name.replace(`${site.practiceName} — `, '')}</span>
-                <span className="block">{addressLine(l.address)}</span>
+                <span className="block">{directoryAddress(l.address)}</span>
               </a>
             </li>
           ))}
