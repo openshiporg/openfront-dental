@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+import { addDays, localDate } from '../../keystone/lib/time'
 import { addressLine, dayLabel, gql, timeLabel, type Site } from '../lib/api'
 
 type Slot = { startsAt: string; operatoryId: string; providerId: string | null; localDate: string }
@@ -33,6 +34,7 @@ export function BookingPanel({ site }: { site: Site }) {
   const [locationId, setLocationId] = useState(bookable.some(l => l.id === asked) ? asked : bookable[0]?.id ?? '')
   const wantedVisit = useRef((query?.get('visit') ?? '').trim().toLowerCase())
   const location = bookable.find(l => l.id === locationId)
+  const tz = location?.timeZone ?? 'America/New_York'
   const types = useMemo(() => (location?.onlineBooking?.visitTypes ?? []).filter(t => patientType === 'new' || !t.newPatientOnly), [location, patientType])
   const [typeId, setTypeId] = useState('')
   const [slots, setSlots] = useState<Slot[] | null>(null)
@@ -64,7 +66,7 @@ export function BookingPanel({ site }: { site: Site }) {
     setPicked(null); hold.current = null; setSlots(null); setError('')
     if (!typeId || !locationId) return
     let live = true
-    const today = new Date().toISOString().slice(0, 10)
+    const today = localDate(tz, new Date())
     gql<{ publicAvailability: { slots: Slot[] } }>(AVAIL, { slug: site.slug, locationId, typeId, fromDate: today })
       .then(d => {
         if (!live) return
@@ -74,7 +76,7 @@ export function BookingPanel({ site }: { site: Site }) {
       })
       .catch(e => { if (live) { setSlots([]); setError(e.message) } })
     return () => { live = false }
-  }, [site.slug, locationId, typeId])
+  }, [site.slug, locationId, typeId, tz])
 
   const days = useMemo(() => [...new Set((slots ?? []).map(s => s.localDate))], [slots])
   const openOn = useMemo(() => { const m = new Map<string, number>(); for (const s of slots ?? []) m.set(s.localDate, (m.get(s.localDate) ?? 0) + 1); return m }, [slots])
@@ -82,8 +84,7 @@ export function BookingPanel({ site }: { site: Site }) {
   const [allTimes, setAllTimes] = useState(false)
   useEffect(() => { setAllTimes(false) }, [day, typeId, locationId])
   const daySlots = allTimes ? allDaySlots : allDaySlots.slice(0, 8)
-  const tz = location?.timeZone ?? 'America/New_York'
-  const tomorrow = useMemo(() => new Date(Date.now() + 86_400_000).toLocaleDateString('en-CA', { timeZone: tz }), [tz])
+  const tomorrow = addDays(localDate(tz, new Date()), 1)
   const dayName = (d: string) => (d === tomorrow ? `Tomorrow, ${dayLabel(d)}` : dayLabel(d))
   const kind = types.find(t => t.id === typeId)
   const who = (s: Slot | null) => site.providers.find(x => x.id === s?.providerId)?.name ?? ''
