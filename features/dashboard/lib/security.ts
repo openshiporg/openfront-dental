@@ -1,4 +1,4 @@
-import { Codes } from '@/features/keystone/lib/errors';
+import { Codes } from '@/lib/errorCodes';
 
 /** Never serialize an Error: ClientError.message itself includes request variables. */
 export const PUBLIC_REQUEST_ERROR = 'Unable to complete the request. Please try again.';
