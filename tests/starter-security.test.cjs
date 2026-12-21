@@ -194,9 +194,19 @@ function completionSandbox({ session, env = {}, validationStatus = 200, provider
       constructor(endpoint, options) { captures.transports.push({ endpoint, options }); }
     } },
     '@/features/dashboard/lib/getBaseUrl': { getBaseUrl: async () => 'https://trusted.invalid' },
-    '@/features/keystone/context': { keystoneContext: { withRequest: async request => {
-      captures.sessions.push(request); return { session };
-    } } },
+    '@/features/keystone/context': { keystoneContext: {
+      withRequest: async request => {
+        captures.sessions.push(request); return { session };
+      },
+      // Supply only the provider lookup; the route still runs its real inference guard.
+      sudo: () => ({ prisma: { inferenceProvider: {
+        findUnique: async ({ where, include }) => {
+          assert.equal(where.key, 'openrouter');
+          assert.equal(include.baa, true);
+          return { key: where.key, kind: 'baa_hosted', isActive: true, baa: { status: 'active', expiresOn: null } };
+        },
+      } } }),
+    } },
     '@/features/keystone/access': { permissions: permissionHelper === null ? {} : {
       canAccessDashboard: permissionHelper || (({ session }) => session?.data?.role?.canAccessDashboard === true),
     } },
