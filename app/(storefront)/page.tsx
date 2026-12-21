@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { keystoneContext } from '@/features/keystone/context'
 import { BookingPanel } from '@/features/storefront/components/BookingPanel'
-import { directoryAddress } from '@/features/storefront/lib/locationDirectory'
+import { directoryAddress, officePhoneHref } from '@/features/storefront/lib/locationDirectory'
 import { hoursLines, zoneLabel } from '@/features/storefront/lib/api'
 import { loadSite } from '@/features/storefront/lib/site'
 
@@ -19,6 +19,7 @@ export default async function Home() {
   if (!site) return null
   const plans = await keystoneContext.prisma.membershipPlan.findMany({ where: { status: 'active' }, orderBy: { priceMinor: 'desc' }, select: { id: true, name: true, ageBand: true, priceMinor: true, interval: true, discountPct: true, includedBenefits: true } }).catch(() => [])
   const first = site.locations[0]
+  const firstPhone = officePhoneHref(first?.phone)
   const typeIds = site.locations.flatMap(l => (l.onlineBooking?.visitTypes ?? []).map(t => t.id))
   const typeRows = typeIds.length ? await keystoneContext.prisma.appointmentType.findMany({ where: { id: { in: typeIds } }, select: { id: true, name: true, publicName: true, defaultProductionMinor: true } }).catch(() => []) : []
   const visits = new Map<string, { name: string; minutes: number | null; price: bigint; keys: string[] }>()
@@ -48,7 +49,7 @@ export default async function Home() {
             <p className="mt-2 text-lg lg:text-xl">Family dental care in {city || 'your neighborhood'}.</p>
             {first ? (
               <p className="mt-2 flex flex-wrap items-center gap-x-6 text-base lg:mt-3">
-                <a href={`tel:${first.phone.replace(/[^\d+]/g, '')}`} className="inline-flex min-h-11 items-center underline underline-offset-2">{first.phone}</a>
+                {firstPhone ? <a href={firstPhone} className="inline-flex min-h-11 items-center underline underline-offset-2">{first.phone}</a> : first.phone}
                 <span><strong className="font-medium">Hours</strong> {hoursLines(first.hours).join(', ')} {zoneLabel(first.timeZone)}</span>
               </p>
             ) : null}
@@ -97,7 +98,7 @@ export default async function Home() {
                 const detail = [...benefits, Number(p.discountPct) ? `${Number(p.discountPct)}% off other treatment` : ''].filter(Boolean).join(', ')
                 return <li key={p.id}><strong className="block font-semibold">{words(p.ageBand).replace(/^./, c => c.toUpperCase())}: {dollars(p.priceMinor)}/{p.interval === 'annual' ? 'year' : 'month'}</strong>{detail ? <span className="block text-base text-[#4c5a58]">{detail}</span> : null}</li>
               })}
-              {first ? <li className="text-base">To join, ask at your visit or call <a href={`tel:${first.phone.replace(/[^\d+]/g, '')}`} className="inline-flex min-h-11 items-center underline underline-offset-2">{first.phone}</a>.</li> : null}
+              {first ? <li className="text-base">To join, ask at your visit{firstPhone ? <> or call <a href={firstPhone} className="inline-flex min-h-11 items-center underline underline-offset-2">{first.phone}</a></> : null}.</li> : null}
             </ul>
           ) : <p className="mt-3 text-lg">Ask the office about a membership plan for patients without insurance.</p>}
         </section>
@@ -106,16 +107,19 @@ export default async function Home() {
       <section id="locations" aria-labelledby="loc-h" className="mx-auto max-w-[1440px] scroll-mt-20 px-4 pb-14 sm:px-10">
         <h2 id="loc-h" className={h2}>Our locations</h2>
         <ul className="mt-5 grid gap-x-16 divide-y divide-[#cfc6b4] border-y border-[#cfc6b4] md:grid-cols-2 md:divide-y-0">
-          {site.locations.map(l => (
-            <li key={l.id} className="py-4 text-lg">
-              <a href={mapUrl(l.name, l.address)} target="_blank" rel="noreferrer" className="block underline decoration-[#3a9e98] decoration-2 underline-offset-4">
-                <span className="block font-semibold text-[#0b4f4b]">{l.name.replace(`${site.practiceName} — `, '')}</span>
-                <span className="block">{directoryAddress(l.address)}</span>
-              </a>
-              <p><a href={`tel:${l.phone.replace(/[^\d+]/g, '')}`} className="inline-flex min-h-11 items-center underline underline-offset-2">{l.phone}</a></p>
-              {hoursLines(l.hours).map(t => <p key={t} className="text-base text-[#4c5a58]">{t} {zoneLabel(l.timeZone)}</p>)}
-            </li>
-          ))}
+          {site.locations.map(l => {
+            const phone = officePhoneHref(l.phone)
+            return (
+              <li key={l.id} className="py-4 text-lg">
+                <a href={mapUrl(l.name, l.address)} target="_blank" rel="noreferrer" className="block underline decoration-[#3a9e98] decoration-2 underline-offset-4">
+                  <span className="block font-semibold text-[#0b4f4b]">{l.name.replace(`${site.practiceName} — `, '')}</span>
+                  <span className="block">{directoryAddress(l.address)}</span>
+                </a>
+                <p>{phone ? <a href={phone} className="inline-flex min-h-11 items-center underline underline-offset-2">{l.phone}</a> : l.phone}</p>
+                {hoursLines(l.hours).map(t => <p key={t} className="text-base text-[#4c5a58]">{t} {zoneLabel(l.timeZone)}</p>)}
+              </li>
+            )
+          })}
         </ul>
       </section>
     </main>

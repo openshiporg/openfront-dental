@@ -1,11 +1,13 @@
 'use client'
 
 import Link from 'next/link'
+import { officePhoneHref } from '../lib/locationDirectory'
 import { useEffect, useRef, useState } from 'react'
 
 /** The phone menu: a full-height drawer that closes on a link, on the backdrop and on Escape. */
 export function MobileMenu({ links, phone }: { links: readonly (readonly [string, string])[]; phone?: string }) {
   const [open, setOpen] = useState(false)
+  const phoneHref = officePhoneHref(phone)
   const opener = useRef<HTMLButtonElement>(null)
   const closer = useRef<HTMLButtonElement>(null)
 
@@ -40,7 +42,7 @@ export function MobileMenu({ links, phone }: { links: readonly (readonly [string
             </nav>
             <div className="shrink-0 space-y-1 border-t border-[#e4dccd] px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <Link href="/book" onClick={() => setOpen(false)} className={`flex min-h-12 items-center justify-center rounded-[3px] bg-[#dc6244] text-lg font-medium text-white ${ring}`}>Book a visit</Link>
-              {phone ? <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className={`flex min-h-12 items-center justify-center text-lg text-[#0f6b66] underline underline-offset-4 ${ring}`}>Call {phone}</a> : null}
+              {phoneHref ? <a href={phoneHref} className={`flex min-h-12 items-center justify-center text-lg text-[#0f6b66] underline underline-offset-4 ${ring}`}>Call {phone}</a> : null}
             </div>
           </div>
         </div>

@@ -1,9 +1,10 @@
 import { StoreLogoMark } from './StoreLogoMark'
-import { directoryAddress } from '../lib/locationDirectory'
+import { directoryAddress, officePhoneHref } from '../lib/locationDirectory'
 import { hoursLines, zoneLabel, type Site } from '../lib/api'
 
 export function Footer({ site }: { site: Site }) {
   const first = site.locations[0]
+  const firstPhone = officePhoneHref(first?.phone)
   return (
     <footer className="bg-[#dcebe6] text-[#1b2b2a]">
       <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-8 sm:px-10 md:grid-cols-2">
@@ -14,7 +15,7 @@ export function Footer({ site }: { site: Site }) {
           </div>
           {first ? (
             <>
-              <p><a href={`tel:${first.phone.replace(/[^\d+]/g, '')}`} className="inline-flex min-h-11 items-center underline underline-offset-2">{first.phone}</a></p>
+              <p>{firstPhone ? <a href={firstPhone} className="inline-flex min-h-11 items-center underline underline-offset-2">{first.phone}</a> : first.phone}</p>
               <p><strong className="font-medium">Hours</strong> {hoursLines(first.hours).join(', ')} {zoneLabel(first.timeZone)}</p>
             </>
           ) : null}
