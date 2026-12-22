@@ -90,9 +90,13 @@ export function FilterList({ list }: FilterListProps) {
       try {
         parsedValue = JSON.parse(value)
       } catch {
-        parsedValue = value
+        parsedValue = field.controller.filter.validateDay ? undefined : value
       }
       
+      if (field.controller.filter.validateDay && searchParams.getAll(key).length > 1) {
+        if (filters.some(filter => filter.id === key)) return
+        parsedValue = undefined
+      }
       filters.push({
         id: key,
         fieldPath: filter.field,
@@ -231,20 +235,22 @@ function EditDialog({ filter, field, onClose }: EditDialogProps) {
   const searchParams = useSearchParams()
   const pathname = usePathname()
   const [value, setValue] = useState(filter.value)
+  const invalidDay = field.controller?.filter?.validateDay?.(filter.type, value) === false
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault()
+    if (invalidDay) return
 
     const newSearchParams = new URLSearchParams(searchParams?.toString() ?? '')
     
-    // Remove any existing filters for this field first
-    const keysToRemove: string[] = []
-    newSearchParams.forEach((_, key) => {
-      if (key.startsWith(`!${filter.field}_`)) {
-        keysToRemove.push(key)
-      }
-    })
-    keysToRemove.forEach(key => newSearchParams.delete(key))
+    // A date range can contain both before and after. Replace only the edited bound.
+    if (!field.controller?.filter?.validateDay) {
+      const keysToRemove: string[] = []
+      newSearchParams.forEach((_, key) => {
+        if (key.startsWith(`!${filter.field}_`)) keysToRemove.push(key)
+      })
+      keysToRemove.forEach(key => newSearchParams.delete(key))
+    }
     
     // Reset page and add the updated filter
     newSearchParams.delete('page')
@@ -266,10 +272,10 @@ function EditDialog({ filter, field, onClose }: EditDialogProps) {
       </div>
       <Separator />
       <div className="flex justify-between gap-2 px-2 pb-2">
-        <Button variant="outline" size="sm" onClick={onClose}>
+        <Button type="button" variant="outline" size="sm" onClick={onClose}>
           Cancel
         </Button>
-        <Button size="sm" type="submit">
+        <Button size="sm" type="submit" disabled={invalidDay}>
           Save
         </Button>
       </div>

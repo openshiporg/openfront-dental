@@ -9,6 +9,7 @@ import { getListItemsAction } from '../../actions/getListItemsAction'
 import { getListByPath } from '../../actions/getListByPath'
 import { getAdminMetaAction } from '../../actions'
 import { buildOrderByClause } from '../../lib/buildOrderByClause'
+import { invalidDayFilter } from '../../lib/calendarDay'
 import { buildWhereClause } from '../../lib/buildWhereClause'
 import { notFound } from 'next/navigation'
 import { ListPageClient } from './ListPageClient'
@@ -106,12 +107,16 @@ export async function ListPage({ params, searchParams }: PageProps) {
 
   // Use the working dashboard action for list items data
   // IMPORTANT: Pass list.key (not listKeyParam which is the path)
-  const response = await getListItemsAction(list.key, variables, selectedFields, cacheOptions)
+  const response = filterWhere === invalidDayFilter
+    ? null
+    : await getListItemsAction(list.key, variables, selectedFields, cacheOptions)
 
   let fetchedData: { items: any[], count: number } = { items: [], count: 0 }
   let error: string | null = null
 
-  if (response.success) {
+  if (!response) {
+    error = 'Invalid date filter. Edit or remove it.'
+  } else if (response.success) {
     fetchedData = response.data
   } else {
     console.error('Error fetching list items:', PUBLIC_REQUEST_ERROR)

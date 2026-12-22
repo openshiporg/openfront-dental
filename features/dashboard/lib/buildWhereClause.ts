@@ -4,6 +4,7 @@
  * Based on Keystone's useFilters implementation
  */
 
+import { dayPredicate, invalidDayFilter } from './calendarDay'
 import { getFieldTypeFromViewsIndex } from '../views/getFieldTypeFromViewsIndex'
 
 export type Filter = {
@@ -180,6 +181,17 @@ const FIELD_FILTER_MAPPINGS: Record<string, {
       if (type === 'not') return { [fieldPath]: { not: { equals: value } } }
       return { [fieldPath]: { [type]: value } }
     },
+  },
+  calendarDay: {
+    types: {
+      equals: { label: 'Is exactly', initialValue: null },
+      not: { label: 'Is not exactly', initialValue: null },
+      lt: { label: 'Is before', initialValue: null },
+      gt: { label: 'Is after', initialValue: null },
+      empty: { label: 'Is empty', initialValue: null },
+      not_empty: { label: 'Is not empty', initialValue: null },
+    },
+    graphql: fieldPath => ({ type, value }) => dayPredicate(fieldPath, type, value),
   },
   decimal: {
     types: {
@@ -364,12 +376,16 @@ export function buildWhereClause(
     if (!filter) continue
     
     const val = searchParams[key]
-    if (typeof val !== 'string') continue
+    if (typeof val !== 'string') {
+      if (filter.field === 'calendarDay') return invalidDayFilter
+      continue
+    }
     
     try {
       const value = JSON.parse(val)
       filters.push({ ...filter, value })
     } catch (err) {
+      if (filter.field === 'calendarDay') return invalidDayFilter
       // Skip invalid JSON values
       continue
     }
@@ -386,6 +402,8 @@ export function buildWhereClause(
     })
   }).filter(condition => Object.keys(condition).length > 0)
   
+  if (filterConditions.includes(invalidDayFilter)) return invalidDayFilter
+
   // Add filter conditions to whereConditions
   whereConditions.push(...filterConditions)
   

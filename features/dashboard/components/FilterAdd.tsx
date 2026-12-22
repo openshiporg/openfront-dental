@@ -63,8 +63,13 @@ export function FilterAdd({ list, children }: FilterAddProps) {
     filterValue: null
   })
 
+  const invalidDay = state.fieldPath && state.filterType
+    ? filterableFields[state.fieldPath]?.controller.filter.validateDay?.(state.filterType, state.filterValue) === false
+    : false
+
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault()
+    if (invalidDay) return
     if (state.kind === "filter-value" && state.fieldPath && state.filterType && searchParams) {
       // Allow null values for empty/not_empty filters
       const allowNullValue = state.filterType === 'empty' || state.filterType === 'not_empty'
@@ -200,7 +205,7 @@ export function FilterAdd({ list, children }: FilterAddProps) {
                   <Button onClick={() => setIsOpen(false)} variant="outline" size="sm">
                     Cancel
                   </Button>
-                  <Button type="submit" size="sm">
+                  <Button type="submit" size="sm" disabled={invalidDay}>
                     Apply
                   </Button>
                 </div>

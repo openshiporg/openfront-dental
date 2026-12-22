@@ -18,7 +18,7 @@ export const VIEW_ORDER = [
   "integer",
   "json",
   "bigInt",
-  "@keystone-6/core/fields/types/calendarDay/views",
+  "calendarDay",
   "virtual",
   "decimal"
 ];

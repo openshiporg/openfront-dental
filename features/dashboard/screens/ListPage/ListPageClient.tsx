@@ -27,6 +27,7 @@ import { useSelectedFields } from '../../hooks/useSelectedFields'
 import { useSort } from '../../hooks/useSort'
 import { useListItemsQuery } from '../../hooks/useListItems.query'
 import { buildOrderByClause } from '../../lib/buildOrderByClause'
+import { invalidDayFilter } from '../../lib/calendarDay'
 import { buildWhereClause } from '../../lib/buildWhereClause'
 
 interface ListPageClientProps {
@@ -93,9 +94,20 @@ export function ListPageClient({
   const searchString = currentSearchParams.search || ''
 
   // Build query variables from current search params
+  const filterWhere = useMemo(() => {
+    const filters: Record<string, string | string[]> = { ...currentSearchParams }
+    if (searchParams) {
+      for (const key of Object.keys(currentSearchParams)) {
+        if (!key.startsWith('!')) continue
+        const values = searchParams.getAll(key)
+        if (values.length > 1) filters[key] = values
+      }
+    }
+    return buildWhereClause(list, filters)
+  }, [list, currentSearchParams, searchParams])
+  const invalidDay = filterWhere === invalidDayFilter
   const variables = useMemo(() => {
     const orderBy = buildOrderByClause(list, currentSearchParams)
-    const filterWhere = buildWhereClause(list, currentSearchParams)
     const searchParameters = searchString ? { search: searchString } : {}
     const searchWhere = buildWhereClause(list, searchParameters)
 
@@ -116,7 +128,7 @@ export function ListPageClient({
       skip: (currentPage - 1) * pageSize,
       orderBy
     }
-  }, [list, currentSearchParams, currentPage, pageSize, searchString])
+  }, [list, currentSearchParams, currentPage, pageSize, searchString, filterWhere])
 
   // Build selected fields from URL or defaults
   const querySelectedFields = useMemo(() => {
@@ -152,13 +164,14 @@ export function ListPageClient({
     },
     {
       // Use placeholderData to show server data immediately, but still allow refetching
-      placeholderData: initialError ? undefined : initialData,
+      enabled: !invalidDay,
+      placeholderData: initialError || invalidDay ? undefined : initialData,
     }
   )
 
   // Use query data, fallback to initial data
   const data = queryData || initialData
-  const error = queryError ? queryError.message : initialError
+  const error = invalidDay ? 'Invalid date filter. Edit or remove it.' : queryError ? queryError.message : initialError
 
   // Handle page change - simplified since FilterBar handles search/filters
   const handlePageChange = useCallback((newPage: number) => {
