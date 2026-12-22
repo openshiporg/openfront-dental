@@ -83,7 +83,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
               <span className="min-w-0 flex-1"><TitleLine status={n.status}>{advice.get(n.carc) ?? `Payer reason ${n.carc}`}</TitleLine><Meta>{money(n.amountMinor)} · {title(n.preventableClass)}{n.appeals?.length ? ` · appeal level ${n.appeals.length}` : ''}</Meta></span>
               <span className="flex flex-wrap gap-2">
                 {n.status === 'open' ? <ActionButton op="startDenialWork" vars={{ denialId: n.id, expectedVersion: n.version }} paths={paths}>Start work</ActionButton> : null}
-                {['open', 'working'].includes(n.status) ? <ActionButton op="resolveDenial" vars={{ denialId: n.id, expectedVersion: n.version, resolution: 'written_off' }} ask="Why is this being written off?" paths={paths}>Write off</ActionButton> : null}
+                {['open', 'working'].includes(n.status) ? <ActionButton op="resolveDenial" vars={{ denialId: n.id, expectedVersion: n.version, resolution: 'written_off' }} ask="Why is this being written off?" answerField="note" paths={paths}>Write off</ActionButton> : null}
               </span>
             </Row>
           ))}

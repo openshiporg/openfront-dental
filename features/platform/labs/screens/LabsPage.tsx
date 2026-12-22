@@ -31,9 +31,9 @@ export default async function LabsPage() {
               <TitleLine status={c.status}>{c.patient?.firstName} {c.patient?.lastName} · {c.workType}</TitleLine>
               <Meta>{c.lab?.name} · {c.ref}{c.tooth ? ` · tooth ${c.tooth}` : ''}{c.shade ? ` · shade ${c.shade}` : ''} · {title(c.status)}{c.dueDate ? ` · due back ${calendarDate(c.dueDate, 'date')}` : ''}{c.seatAppointment?.startsAt ? ` · seat visit ${calendarDate(c.seatAppointment.startsAt, 'date')}` : ''}{(c.files as any[])?.length ? ` · ${(c.files as any[]).length} file${(c.files as any[]).length === 1 ? '' : 's'}` : ''}</Meta>
               <span className="mt-1 flex flex-wrap items-start gap-2">
-                {(NEXT[c.status] ?? []).map((n) => <ActionButton key={n.to} op="advanceLabCase" vars={{ caseId: c.id, expectedVersion: c.version, to: n.to }} paths={paths}>{n.label}</ActionButton>)}
+                {(NEXT[c.status] ?? []).map((n) => <ActionButton key={n.to} op="advanceLabCase" vars={{ caseId: c.id, expectedVersion: c.version, to: n.to }} ask={n.to === 'remake_requested' ? 'Why is a remake needed?' : undefined} answerField="note" paths={paths}>{n.label}</ActionButton>)}
                 {['sent', 'in_production', 'shipped'].includes(c.status) ? <ActionButton op="chaseLabCase" vars={{ caseId: c.id }} paths={paths}>Note a chase</ActionButton> : null}
-                {['draft', 'sent', 'in_production', 'shipped', 'remake_requested'].includes(c.status) ? <ActionButton op="advanceLabCase" vars={{ caseId: c.id, expectedVersion: c.version, to: 'cancelled' }} ask="Why cancel this case?" paths={paths}>Cancel</ActionButton> : null}
+                {['draft', 'sent', 'in_production', 'shipped', 'remake_requested'].includes(c.status) ? <ActionButton op="advanceLabCase" vars={{ caseId: c.id, expectedVersion: c.version, to: 'cancelled' }} ask="Why cancel this case?" answerField="note" paths={paths}>Cancel</ActionButton> : null}
               </span>
             </span>
           </Row>

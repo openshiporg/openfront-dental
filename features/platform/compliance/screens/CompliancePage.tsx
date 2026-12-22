@@ -42,8 +42,8 @@ export default async function CompliancePage() {
             <span className="min-w-0 flex-1"><TitleLine status={t.dueOn.slice(0, 10) < today ? 'overdue' : null}>{t.title}</TitleLine>
               <Meta>{title(t.category)} · due {calendarDate(t.dueOn, 'date')} ({left(t.dueOn, today)}){t.repeatMonths ? ` · repeats every ${t.repeatMonths} months` : ''}{t.owner?.name ? ` · ${t.owner.name}` : ''}</Meta>
               <span className="mt-1 flex flex-wrap gap-2">
-                <ActionButton op="completeComplianceTask" vars={{ taskId: t.id, expectedVersion: t.version }} ask="Note what was done" paths={paths}>Done</ActionButton>
-                <ActionButton op="completeComplianceTask" vars={{ taskId: t.id, expectedVersion: t.version, dismiss: true }} ask="Why does this not apply?" paths={paths}>Not needed</ActionButton>
+                <ActionButton op="completeComplianceTask" vars={{ taskId: t.id, expectedVersion: t.version }} ask="Note what was done" answerField="note" paths={paths}>Done</ActionButton>
+                <ActionButton op="completeComplianceTask" vars={{ taskId: t.id, expectedVersion: t.version, dismiss: true }} ask="Why does this not apply?" answerField="note" paths={paths}>Not needed</ActionButton>
               </span></span>
           </Row>
         )) : <Empty>No open tasks.</Empty>}
@@ -89,7 +89,9 @@ export default async function CompliancePage() {
                 <Meta>{title(i.status)} · found {when(i.discoveredAt, tz, 'date')} · patients told by {calendarDate(by, 'date')} ({left(by, today)}){i.affectedCount ? ` · about ${i.affectedCount} patients` : ''}</Meta>
                 <span className="mt-1 flex flex-wrap gap-2">
                   {({ reported: [['assessing', 'Start assessing']], assessing: [['notifiable', 'Must notify'], ['not_notifiable', 'No notice needed']], notifiable: [['notified', 'Notice sent']], not_notifiable: [['closed', 'Close']], notified: [['closed', 'Close']] } as Record<string, string[][]>)[i.status]?.map(([to, label]) => (
-                    <ActionButton key={to} op="advanceIncident" vars={{ incidentId: i.id, expectedVersion: i.version, to }} ask={to === 'notifiable' || to === 'not_notifiable' ? 'Write down the risk assessment' : undefined} paths={paths}>{label}</ActionButton>
+                    <ActionButton key={to} op="advanceIncident" vars={{ incidentId: i.id, expectedVersion: i.version, to }}
+                      ask={to === 'notified' ? 'When was notice sent?' : to === 'notifiable' || to === 'not_notifiable' ? 'Write down the risk assessment' : undefined}
+                      answerField={to === 'notified' ? 'notifiedOn' : 'riskAssessment'} paths={paths}>{label}</ActionButton>
                   ))}
                 </span></span>
             </Row>

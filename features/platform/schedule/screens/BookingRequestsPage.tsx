@@ -58,7 +58,7 @@ export default async function BookingRequestsPage({ searchParams }: { searchPara
                 {!r.reviewedAt ? (
                   <div className="flex flex-wrap gap-2 sm:justify-end">
                     <ActionButton op="reviewBookingRequest" vars={{ requestId: r.id, decision: 'accept', expectedVersion: r.version }} paths={PATHS}>{r.matchStatus === 'possible_duplicate' ? 'Different person: keep' : 'Keep'}</ActionButton>
-                    <ActionButton op="reviewBookingRequest" vars={{ requestId: r.id, decision: 'reject_spam', expectedVersion: r.version }} ask="Why is this spam? The visit will be withdrawn." paths={PATHS}>Reject as spam</ActionButton>
+                    <ActionButton op="reviewBookingRequest" vars={{ requestId: r.id, decision: 'reject_spam', expectedVersion: r.version }} answerField="note" ask="Why is this spam? The visit will be withdrawn." paths={PATHS}>Reject as spam</ActionButton>
                   </div>
                 ) : null}
                 {!r.reviewedAt && candidates.length ? (

@@ -24,10 +24,11 @@ const newKey = (op: string) => `${op}:${crypto.randomUUID()}`;
  * Runs one named command. The idempotency key is made once per intent and kept until the command
  * succeeds, so retrying after a timeout replays the first result instead of acting twice.
  */
-export function ActionButton({ op, vars, children, paths, confirm, ask, onDone, className }: {
+export function ActionButton({ op, vars, children, paths, confirm, ask, answerField = 'reason', onDone, className }: {
   op: string; vars: Record<string, unknown>; children: React.ReactNode; paths?: string[]; confirm?: string;
-  /** Prompt for a reason; the answer goes in vars.reason. */
+  /** The command argument that receives the prompt response. */
   ask?: string;
+  answerField?: 'reason' | 'note' | 'text' | 'riskAssessment' | 'notifiedOn';
   onDone?: (data: unknown) => void; className?: string;
 }) {
   const router = useRouter();
@@ -38,7 +39,7 @@ export function ActionButton({ op, vars, children, paths, confirm, ask, onDone, 
   const key = React.useRef<{ key: string; body: string } | null>(null);
   const run = (answer?: string) => {
     setError('');
-    const variables = answer !== undefined ? { ...vars, reason: answer } : vars;
+    const variables = answer !== undefined ? { ...vars, [answerField]: answer } : vars;
     const body = JSON.stringify(variables);
     // Same intent, same key; a changed reason or target is a new intent.
     if (key.current?.body !== body) key.current = { key: newKey(op), body };
@@ -63,7 +64,9 @@ export function ActionButton({ op, vars, children, paths, confirm, ask, onDone, 
                 <AlertDialogTitle>{children}</AlertDialogTitle>
                 <AlertDialogDescription>{[confirm, ask].filter(Boolean).join(' ')}</AlertDialogDescription>
               </AlertDialogHeader>
-              {ask ? <textarea autoFocus aria-label={ask} value={reason} onChange={(e) => setReason(e.target.value)} rows={3} className="w-full rounded-md border bg-background px-3 py-2 text-base shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm" /> : null}
+              {ask && answerField === 'notifiedOn' ? (
+                <input type="date" required autoFocus aria-label={ask} value={reason} onChange={(e) => setReason(e.target.value)} className="h-11 w-full rounded-md border bg-background px-3 text-base shadow-xs" />
+              ) : ask ? <textarea autoFocus aria-label={ask} value={reason} onChange={(e) => setReason(e.target.value)} rows={3} className="w-full rounded-md border bg-background px-3 py-2 text-base shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm" /> : null}
               <AlertDialogFooter>
                 <AlertDialogCancel type="button" className="min-h-11">Go back</AlertDialogCancel>
                 <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground">{children}</button>

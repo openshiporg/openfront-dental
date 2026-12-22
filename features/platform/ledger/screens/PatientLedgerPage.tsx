@@ -87,7 +87,7 @@ export default async function PatientLedgerPage({ params }: { params: Promise<{ 
                       <Meta>{calendarDate(e.businessDate, 'date')}{e.provider?.displayName ? ` · ${e.provider.displayName}` : ''}{entryNote(e, notes.get(e.id)) ? ` · ${entryNote(e, notes.get(e.id))}` : ''}</Meta>
                       <Meta><span className="shrink-0 tabular-nums">Balance {money(String(after))}</span></Meta>
                     </span>
-                    {e.kind === 'reversal' || e.kind === 'patient_adjustment' ? <span className="mt-1 mr-2 inline-block"><ActionButton op="correctLedgerNote" vars={{ entryId: e.id }} ask="Corrected note for this entry (the original stays in the history):" paths={paths}>Correct note</ActionButton></span> : null}
+                    {e.kind === 'reversal' || e.kind === 'patient_adjustment' ? <span className="mt-1 mr-2 inline-block"><ActionButton op="correctLedgerNote" vars={{ entryId: e.id }} answerField="text" ask="Corrected note for this entry (the original stays in the history):" paths={paths}>Correct note</ActionButton></span> : null}
                     {canReverse ? <span className="mt-1 block"><ActionButton op="reverseLedgerEntry" vars={{ entryId: e.id }} ask="Why is this entry being reversed?" confirm="Post a reversing entry?" paths={paths}>Reverse</ActionButton></span> : null}
                   </span>
                 </Row>
