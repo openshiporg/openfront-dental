@@ -34,7 +34,8 @@ export default async function RecallPage() {
               {['due', 'overdue'].includes(r.status) ? (
                 <span className="mt-1 flex flex-wrap items-start gap-2">
                   <CopyMessageButton op="prepareRecallMessage" vars={{ recallId: r.id }} paths={paths}>Copy message</CopyMessageButton>
-                  <ActionButton op="setRecallDisabled" vars={{ recallId: r.id, expectedVersion: r.version, disable: true }} ask="Why turn this recall off?" paths={paths}>Turn off</ActionButton>
+                  {/* A prompt opened for an earlier revision must not follow the refreshed row. */}
+                  <ActionButton key={r.version} op="setRecallDisabled" vars={{ recallId: r.id, expectedVersion: r.version, disable: true }} ask="Why turn this recall off?" paths={paths}>Turn off</ActionButton>
                 </span>
               ) : null}
             </span>
